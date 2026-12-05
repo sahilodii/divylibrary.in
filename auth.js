@@ -71,13 +71,50 @@ const confirmField = overlay.querySelector(".auth-confirm");
 const forgotButton = overlay.querySelector(".auth-row .auth-switch");
 const submit = overlay.querySelector(".auth-submit");
 const pwInput = passwordField.querySelector("input");
-const showBtn = document.createElement("button"); showBtn.type = "button"; showBtn.className = "auth-switch"; showBtn.textContent = "Show password";
-showBtn.onclick = () => { const s = pwInput.type === "password"; pwInput.type = s ? "text" : "password"; showBtn.textContent = s ? "Hide password" : "Show password"; };
-const strength = document.createElement("small"); strength.className = "auth-strength";
+const showBtn = document.createElement("button");
+showBtn.type = "button";
+showBtn.className = "auth-switch";
+showBtn.textContent = "Show password";
+showBtn.onclick = () => {
+  const s = pwInput.type === "password";
+  pwInput.type = s ? "text" : "password";
+  showBtn.textContent = s ? "Hide password" : "Show password";
+};
+const strength = document.createElement("small");
+strength.className = "auth-strength";
 passwordField.append(showBtn, strength);
-pwInput.addEventListener("input", () => { const v = pwInput.value; let s = 0; if (v.length >= 8) s++; if (v.length >= 12) s++; if (/[a-z]/.test(v) && /[A-Z]/.test(v)) s++; if (/\d/.test(v)) s++; if (/[^A-Za-z0-9]/.test(v)) s++; strength.textContent = v ? "Strength: " + ["very weak","weak","fair","good","strong","strong"][s] : ""; });
-const resend = document.createElement("button"); resend.type = "button"; resend.className = "auth-switch"; resend.hidden = true; resend.textContent = "Resend confirmation email"; message.after(resend);
-resend.onclick = async () => { const email = String(new FormData(form).get("email") || "").trim(); if (!email) return; resend.disabled = true; try { const r = await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo: location.href.split("#")[0] } }); setMessage(r.error ? r.error.message : "Confirmation email sent again.", !!r.error); } catch { setMessage("Couldn’t resend right now. Try again shortly.", true); } resend.disabled = false; };
+pwInput.addEventListener("input", () => {
+  const v = pwInput.value;
+  let s = 0;
+  if (v.length >= 8) s++;
+  if (v.length >= 12) s++;
+  if (/[a-z]/.test(v) && /[A-Z]/.test(v)) s++;
+  if (/\d/.test(v)) s++;
+  if (/[^A-Za-z0-9]/.test(v)) s++;
+  strength.textContent = v ? "Strength: " + ["very weak", "weak", "fair", "good", "strong", "strong"][s] : "";
+});
+const resend = document.createElement("button");
+resend.type = "button";
+resend.className = "auth-switch";
+resend.hidden = true;
+resend.textContent = "Resend confirmation email";
+message.after(resend);
+resend.onclick = async () => {
+  const email = String(new FormData(form).get("email") || "").trim();
+  if (!email) return;
+  resend.disabled = true;
+  try {
+    const r = await supabase.auth.resend({
+      type: "signup",
+      email,
+      options: { emailRedirectTo: location.href.split("#")[0] },
+    });
+    setMessage(r.error ? r.error.message : "Confirmation email sent again.", !!r.error);
+  } catch {
+    setMessage("Couldn’t resend right now. Try again shortly.", true);
+  }
+  resend.disabled = false;
+};
 const modeSwitch = overlay.querySelector(".auth-mode-switch");
 const userEmail = overlay.querySelector(".auth-user-email");
 const configNote = overlay.querySelector(".auth-config-note");
@@ -88,14 +125,22 @@ const memberSavedList = overlay.querySelector(".member-saved-list");
 const memberPurchaseList = overlay.querySelector(".member-purchase-list");
 const memberSavedEmpty = overlay.querySelector(".member-saved-empty");
 const memberPurchaseEmpty = overlay.querySelector(".member-purchase-empty");
-const memberAccessList = overlay.querySelector('.member-access-list');
-const memberAccessEmpty = overlay.querySelector('.member-access-empty');
-const memberTestList = overlay.querySelector('.member-test-list');
-const memberTestEmpty = overlay.querySelector('.member-test-empty');
-const memberAdmin = overlay.querySelector('.member-admin');
-let memberData = { userId: null, saved: [], purchases: [], sandboxAccess: [], sandboxTransactions: [], sandboxOrders: [], loading: false, error: "" };
+const memberAccessList = overlay.querySelector(".member-access-list");
+const memberAccessEmpty = overlay.querySelector(".member-access-empty");
+const memberTestList = overlay.querySelector(".member-test-list");
+const memberTestEmpty = overlay.querySelector(".member-test-empty");
+const memberAdmin = overlay.querySelector(".member-admin");
+let memberData = {
+  userId: null,
+  saved: [],
+  purchases: [],
+  sandboxAccess: [],
+  sandboxTransactions: [],
+  sandboxOrders: [],
+  loading: false,
+  error: "",
+};
 let memberLoadPromise = null;
-let memberLoadUserId = null;
 let memberLoadToken = 0;
 let mode = "login";
 let busy = false;
@@ -119,9 +164,31 @@ function setMode(next) {
   forgotButton.hidden = signup || recovery || next === "forgot";
   modeSwitch.hidden = recovery || next === "forgot" || loggedIn;
   configNote.hidden = configured;
-  title.textContent = loggedIn ? "Your library" : recovery ? "Choose a new password" : next === "forgot" ? "Reset your password" : signup ? "Create your account" : "Welcome back";
-  intro.textContent = loggedIn ? "Your saved shelves and confirmed purchases, kept with your account." : recovery ? "Choose a new password for your account." : next === "forgot" ? "We’ll email you a secure password reset link." : signup ? "Save your reading shelves and pick up where you left off." : "Log in to your Divy Library account.";
-  submit.textContent = recovery ? "Update password" : next === "forgot" ? "Send reset link" : signup ? "Create account" : "Log in";
+  title.textContent = loggedIn
+    ? "Your library"
+    : recovery
+      ? "Choose a new password"
+      : next === "forgot"
+        ? "Reset your password"
+        : signup
+          ? "Create your account"
+          : "Welcome back";
+  intro.textContent = loggedIn
+    ? "Your saved shelves and confirmed purchases, kept with your account."
+    : recovery
+      ? "Choose a new password for your account."
+      : next === "forgot"
+        ? "We’ll email you a secure password reset link."
+        : signup
+          ? "Save your reading shelves and pick up where you left off."
+          : "Log in to your Divy Library account.";
+  submit.textContent = recovery
+    ? "Update password"
+    : next === "forgot"
+      ? "Send reset link"
+      : signup
+        ? "Create account"
+        : "Log in";
   modeSwitch.textContent = signup ? "Already have an account? Log in" : "Create an account";
   form.elements.password.required = !loggedIn && !recovery && next !== "forgot";
   form.elements.confirm.required = recovery;
@@ -138,7 +205,11 @@ function open() {
     userEmail.textContent = currentUser.email || "Signed in";
     renderMemberData();
   }
-  requestAnimationFrame(() => card.querySelector("input:not([type=hidden]):not(:disabled)")?.focus() || card.querySelector(".auth-close").focus());
+  requestAnimationFrame(
+    () =>
+      card.querySelector("input:not([type=hidden]):not(:disabled)")?.focus() ||
+      card.querySelector(".auth-close").focus()
+  );
 }
 function close() {
   overlay.hidden = true;
@@ -147,15 +218,25 @@ function close() {
 }
 trigger.addEventListener("click", open);
 overlay.querySelector(".auth-close").addEventListener("click", close);
-overlay.addEventListener("click", (event) => { if (event.target === overlay) close(); });
-document.addEventListener("keydown", (event) => {
+overlay.addEventListener("click", event => {
+  if (event.target === overlay) close();
+});
+document.addEventListener("keydown", event => {
   if (overlay.hidden) return;
   if (event.key === "Escape") close();
   if (event.key === "Tab") {
-    const items = [...card.querySelectorAll("button:not([hidden]),input:not([type=hidden]):not(:disabled)")].filter(el => el.offsetParent !== null);
-    const first = items[0], last = items.at(-1);
-    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    const items = [
+      ...card.querySelectorAll("button:not([hidden]),input:not([type=hidden]):not(:disabled)"),
+    ].filter(el => el.offsetParent !== null);
+    const first = items[0],
+      last = items.at(-1);
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
   }
 });
 forgotButton.addEventListener("click", () => setMode("forgot"));
@@ -165,19 +246,38 @@ async function syncSession(session) {
   const oldUserId = currentUser?.id || null;
   currentUser = session?.user || null;
   trigger.textContent = currentUser ? "Account" : "Log in";
-  trigger.setAttribute("aria-label", currentUser ? `Account for ${currentUser.email || "signed-in user"}` : "Log in or create an account");
+  trigger.setAttribute(
+    "aria-label",
+    currentUser ? `Account for ${currentUser.email || "signed-in user"}` : "Log in or create an account"
+  );
   if (oldUserId !== (currentUser?.id || null)) {
     memberLoadToken += 1;
     memberLoadPromise = null;
-    memberLoadUserId = null;
     if (currentUser) {
-      memberData = { userId: currentUser.id, saved: [], purchases: [], sandboxAccess: [], sandboxTransactions: [], sandboxOrders: [], loading: true, error: "" };
+      memberData = {
+        userId: currentUser.id,
+        saved: [],
+        purchases: [],
+        sandboxAccess: [],
+        sandboxTransactions: [],
+        sandboxOrders: [],
+        loading: true,
+        error: "",
+      };
       window.DIVY_LIBRARY?.setAccountSavedPacks(currentUser.id, []);
       renderMemberData();
-      memberLoadUserId = currentUser.id;
       memberLoadPromise = loadMemberData(currentUser, memberLoadToken);
     } else {
-      memberData = { userId: null, saved: [], purchases: [], sandboxAccess: [], sandboxTransactions: [], sandboxOrders: [], loading: false, error: "" };
+      memberData = {
+        userId: null,
+        saved: [],
+        purchases: [],
+        sandboxAccess: [],
+        sandboxTransactions: [],
+        sandboxOrders: [],
+        loading: false,
+        error: "",
+      };
       window.DIVY_LIBRARY?.clearAccountSavedPacks();
       renderMemberData();
     }
@@ -192,7 +292,12 @@ async function syncSession(session) {
 function packInfo(packId) {
   const card = [...document.querySelectorAll(".pack[data-cat]")].find(item => item.dataset.cat === packId);
   if (!card) return { id: packId, title: packId, image: "", detail: "Divy Library pack" };
-  return { id: packId, title: card.querySelector("h3")?.textContent || packId, image: card.querySelector(".art img")?.src || "", detail: card.querySelector(".topics")?.textContent || "Divy Library pack" };
+  return {
+    id: packId,
+    title: card.querySelector("h3")?.textContent || packId,
+    image: card.querySelector(".art img")?.src || "",
+    detail: card.querySelector(".topics")?.textContent || "Divy Library pack",
+  };
 }
 
 function makeMemberPack(item, purchased = false) {
@@ -208,7 +313,10 @@ function makeMemberPack(item, purchased = false) {
   const heading = document.createElement("strong");
   heading.textContent = item.pack_id === "all_access" ? "All Access" : info.title;
   const detail = document.createElement("span");
-  detail.textContent = purchased && item.purchased_at ? `Purchased ${new Date(item.purchased_at).toLocaleDateString()}` : info.detail;
+  detail.textContent =
+    purchased && item.purchased_at
+      ? `Purchased ${new Date(item.purchased_at).toLocaleDateString()}`
+      : info.detail;
   const actions = document.createElement("div");
   actions.className = "member-pack-actions";
   const browse = document.createElement("button");
@@ -235,12 +343,23 @@ function makeMemberPack(item, purchased = false) {
 function renderMemberData() {
   const loggedIn = Boolean(currentUser);
   memberDashboard.hidden = !loggedIn;
-  if (!loggedIn) { window.DIVY_LIBRARY?.clearOwnedPacks?.(); return; }
-  window.DIVY_LIBRARY?.setOwnedPacks?.([...memberData.purchases.map(item => item.pack_id), ...memberData.sandboxAccess.map(item => item.collection_id)]);
+  if (!loggedIn) {
+    window.DIVY_LIBRARY?.clearOwnedPacks?.();
+    return;
+  }
+  window.DIVY_LIBRARY?.setOwnedPacks?.([
+    ...memberData.purchases.map(item => item.pack_id),
+    ...memberData.sandboxAccess.map(item => item.collection_id),
+  ]);
   const metadataName = currentUser.user_metadata?.display_name?.trim();
   overlay.querySelector(".member-name").textContent = metadataName || currentUser.email || "Your library";
-  overlay.querySelector(".member-avatar").textContent = (metadataName || currentUser.email || "D").trim().charAt(0).toUpperCase();
-  overlay.querySelector(".member-status").textContent = currentUser.email_confirmed_at ? `Email verified · Member since ${new Date(currentUser.created_at).toLocaleDateString()}` : "Email confirmation pending";
+  overlay.querySelector(".member-avatar").textContent = (metadataName || currentUser.email || "D")
+    .trim()
+    .charAt(0)
+    .toUpperCase();
+  overlay.querySelector(".member-status").textContent = currentUser.email_confirmed_at
+    ? `Email verified · Member since ${new Date(currentUser.created_at).toLocaleDateString()}`
+    : "Email confirmation pending";
   overlay.querySelector(".member-saved-count").textContent = String(memberData.saved.length);
   overlay.querySelector(".member-purchase-count").textContent = String(memberData.purchases.length);
   memberLoading.hidden = !memberData.loading;
@@ -249,11 +368,84 @@ function renderMemberData() {
   memberSavedList.replaceChildren(...memberData.saved.map(pack_id => makeMemberPack({ pack_id })));
   memberPurchaseList.replaceChildren(...memberData.purchases.map(item => makeMemberPack(item, true)));
   memberSavedEmpty.hidden = memberData.loading || Boolean(memberData.error) || memberData.saved.length > 0;
-  memberPurchaseEmpty.hidden = memberData.loading || Boolean(memberData.error) || memberData.purchases.length > 0;
-  const collectionNames = {history:"History & heritage",mind:"Mind & psychology",money:"Money & business",marketing:"Marketing & growth",spirituality:"Spiritual wisdom",wellness:"Holistic health",hindi:"Hindi reading",english:"English reading",food:"Food & recipes",kids:"Kids & creativity",relationships:"Relationships",career:"Career & curiosity"};
-  memberAccessList.replaceChildren(...memberData.sandboxAccess.map(row => { const item=document.createElement("div");item.className="member-access-item";const copy=document.createElement("div");const name=document.createElement("strong");name.textContent=collectionNames[row.collection_id]||row.collection_id;const source=document.createElement("span");source.textContent=`Verified test access · ${new Date(row.granted_at).toLocaleDateString()}`;copy.append(name,document.createElement("br"),source);item.append(copy);if(typeof row.drive_url==="string"&&/^https:\/\/drive\.google\.com\/drive\/folders\/[A-Za-z0-9_-]+$/.test(row.drive_url)){const link=document.createElement("a");link.href=row.drive_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open collection";link.style.cssText="flex:none;border-radius:6px;background:var(--green);color:#fff;padding:8px 10px;font-size:11px;font-weight:750;text-decoration:none";link.setAttribute("aria-label",`Open ${collectionNames[row.collection_id]||row.collection_id} collection folder in Google Drive`);item.append(link)}return item; }));
+  memberPurchaseEmpty.hidden =
+    memberData.loading || Boolean(memberData.error) || memberData.purchases.length > 0;
+  const collectionNames = {
+    history: "History & heritage",
+    mind: "Mind & psychology",
+    money: "Money & business",
+    marketing: "Marketing & growth",
+    spirituality: "Spiritual wisdom",
+    wellness: "Holistic health",
+    hindi: "Hindi reading",
+    english: "English reading",
+    food: "Food & recipes",
+    kids: "Kids & creativity",
+    relationships: "Relationships",
+    career: "Career & curiosity",
+  };
+  memberAccessList.replaceChildren(
+    ...memberData.sandboxAccess.map(row => {
+      const item = document.createElement("div");
+      item.className = "member-access-item";
+      const copy = document.createElement("div");
+      const name = document.createElement("strong");
+      name.textContent = collectionNames[row.collection_id] || row.collection_id;
+      const source = document.createElement("span");
+      source.textContent = `Verified test access · ${new Date(row.granted_at).toLocaleDateString()}`;
+      copy.append(name, document.createElement("br"), source);
+      item.append(copy);
+      if (
+        typeof row.drive_url === "string" &&
+        /^https:\/\/drive\.google\.com\/drive\/folders\/[A-Za-z0-9_-]+$/.test(row.drive_url)
+      ) {
+        const link = document.createElement("a");
+        link.href = row.drive_url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Open collection";
+        link.style.cssText =
+          "flex:none;border-radius:6px;background:var(--green);color:#fff;padding:8px 10px;font-size:11px;font-weight:750;text-decoration:none";
+        link.setAttribute(
+          "aria-label",
+          `Open ${collectionNames[row.collection_id] || row.collection_id} collection folder in Google Drive`
+        );
+        item.append(link);
+      }
+      return item;
+    })
+  );
   memberAccessEmpty.hidden = memberData.loading || memberData.sandboxAccess.length > 0;
-  memberTestList.replaceChildren(...memberData.sandboxTransactions.map(row => {const item=document.createElement("div");item.className="member-test-item";const copy=document.createElement("div");const name=document.createElement("strong");name.textContent=`${row.package_id.replaceAll("_"," ")} · ₹${(Number(row.amount_paise)/100).toFixed(2)}`;const detail=document.createElement("span");detail.textContent=`${row.status} · ${new Date(row.captured_at||row.created_at).toLocaleString()}${row.amount_refunded_paise?` · Refunded ₹${(row.amount_refunded_paise/100).toFixed(2)}`:""}`;copy.append(name,document.createElement("br"),detail);item.append(copy);if(row.status==="captured"){const receipt=document.createElement("button");receipt.type="button";receipt.textContent="Receipt";receipt.addEventListener("click",()=>window.DIVY_PAYMENTS?.downloadReceipt({package_id:row.package_id,amount_paise:row.amount_paise,payment_id:row.razorpay_payment_id,order_id:row.order_id,method:row.method,captured_at:row.captured_at}));item.append(receipt)}return item;}));
+  memberTestList.replaceChildren(
+    ...memberData.sandboxTransactions.map(row => {
+      const item = document.createElement("div");
+      item.className = "member-test-item";
+      const copy = document.createElement("div");
+      const name = document.createElement("strong");
+      name.textContent = `${row.package_id.replaceAll("_", " ")} · ₹${(Number(row.amount_paise) / 100).toFixed(2)}`;
+      const detail = document.createElement("span");
+      detail.textContent = `${row.status} · ${new Date(row.captured_at || row.created_at).toLocaleString()}${row.amount_refunded_paise ? ` · Refunded ₹${(row.amount_refunded_paise / 100).toFixed(2)}` : ""}`;
+      copy.append(name, document.createElement("br"), detail);
+      item.append(copy);
+      if (row.status === "captured") {
+        const receipt = document.createElement("button");
+        receipt.type = "button";
+        receipt.textContent = "Receipt";
+        receipt.addEventListener("click", () =>
+          window.DIVY_PAYMENTS?.downloadReceipt({
+            package_id: row.package_id,
+            amount_paise: row.amount_paise,
+            payment_id: row.razorpay_payment_id,
+            order_id: row.order_id,
+            method: row.method,
+            captured_at: row.captured_at,
+          })
+        );
+        item.append(receipt);
+      }
+      return item;
+    })
+  );
   memberTestEmpty.hidden = memberData.loading || memberData.sandboxTransactions.length > 0;
   memberAdmin.hidden = currentUser.app_metadata?.role !== "admin";
 }
@@ -263,24 +455,40 @@ function readGuestSavedPacks() {
     const saved = JSON.parse(localStorage.getItem("divyLibrarySavedV1") || "{}");
     const allowed = new Set([...document.querySelectorAll(".pack[data-cat]")].map(card => card.dataset.cat));
     return Array.isArray(saved.packs) ? [...new Set(saved.packs.filter(id => allowed.has(id)))] : [];
-  } catch { return []; }
+  } catch {
+    return [];
+  }
 }
 
 async function loadMemberData(user, token) {
   memberData.loading = true;
   renderMemberData();
   try {
-    const { data: currentSaved, error: savedError } = await supabase.from("user_saved_packs").select("pack_id").eq("user_id", user.id);
+    const { data: currentSaved, error: savedError } = await supabase
+      .from("user_saved_packs")
+      .select("pack_id")
+      .eq("user_id", user.id);
     if (savedError) throw savedError;
     const savedIds = new Set((currentSaved || []).map(row => row.pack_id));
     const guestIds = readGuestSavedPacks().filter(id => !savedIds.has(id));
     if (guestIds.length) {
-      const { error } = await supabase.from("user_saved_packs").insert(guestIds.map(pack_id => ({ user_id: user.id, pack_id })));
+      const { error } = await supabase
+        .from("user_saved_packs")
+        .insert(guestIds.map(pack_id => ({ user_id: user.id, pack_id })));
       if (error) throw error;
     }
     const [savedResult, purchaseResult] = await Promise.all([
-      supabase.from("user_saved_packs").select("pack_id").eq("user_id", user.id).order("saved_at", { ascending: false }),
-      supabase.from("user_pack_purchases").select("id, pack_id, amount_inr, purchased_at").eq("user_id", user.id).eq("status", "paid").order("purchased_at", { ascending: false })
+      supabase
+        .from("user_saved_packs")
+        .select("pack_id")
+        .eq("user_id", user.id)
+        .order("saved_at", { ascending: false }),
+      supabase
+        .from("user_pack_purchases")
+        .select("id, pack_id, amount_inr, purchased_at")
+        .eq("user_id", user.id)
+        .eq("status", "paid")
+        .order("purchased_at", { ascending: false }),
     ]);
     if (savedResult.error) throw savedResult.error;
     if (purchaseResult.error) throw purchaseResult.error;
@@ -288,15 +496,47 @@ async function loadMemberData(user, token) {
     localStorage.removeItem("divyLibrarySavedV1");
     let sandbox = { access: [], transactions: [], orders: [] };
     try {
-      const response = await fetch(`${config.url.replace(/\/$/, "")}/functions/v1/razorpay-payment-history`, { method:"POST", headers:{apikey:config.anonKey,Authorization:`Bearer ${(await supabase.auth.getSession()).data.session?.access_token||""}`,"Content-Type":"application/json"}, body:"{}" });
+      const response = await fetch(`${config.url.replace(/\/$/, "")}/functions/v1/razorpay-payment-history`, {
+        method: "POST",
+        headers: {
+          apikey: config.anonKey,
+          Authorization: `Bearer ${(await supabase.auth.getSession()).data.session?.access_token || ""}`,
+          "Content-Type": "application/json",
+        },
+        body: "{}",
+      });
       if (response.ok) sandbox = await response.json();
-    } catch { /* Test history stays optional until sandbox functions are deployed. */ }
+    } catch {
+      /* Test history stays optional until sandbox functions are deployed. */
+    }
     if (token !== memberLoadToken || currentUser?.id !== user.id) return;
-    memberData = { userId: user.id, saved: (savedResult.data || []).map(row => row.pack_id), purchases: purchaseResult.data || [], sandboxAccess:sandbox.access||[], sandboxTransactions:(sandbox.transactions||[]).map(tx=>({...tx,order_id:(sandbox.orders||[]).find(order=>order.razorpay_order_id===tx.order_id)?.razorpay_order_id||tx.order_id,package_id:(sandbox.orders||[]).find(order=>order.razorpay_order_id===tx.order_id)?.package_id||"sandbox"})), sandboxOrders:sandbox.orders||[], loading: false, error: "" };
+    memberData = {
+      userId: user.id,
+      saved: (savedResult.data || []).map(row => row.pack_id),
+      purchases: purchaseResult.data || [],
+      sandboxAccess: sandbox.access || [],
+      sandboxTransactions: (sandbox.transactions || []).map(tx => ({
+        ...tx,
+        order_id:
+          (sandbox.orders || []).find(order => order.razorpay_order_id === tx.order_id)?.razorpay_order_id ||
+          tx.order_id,
+        package_id:
+          (sandbox.orders || []).find(order => order.razorpay_order_id === tx.order_id)?.package_id ||
+          "sandbox",
+      })),
+      sandboxOrders: sandbox.orders || [],
+      loading: false,
+      error: "",
+    };
     window.DIVY_LIBRARY?.setAccountSavedPacks(user.id, memberData.saved);
-  } catch (error) {
+  } catch {
     if (token !== memberLoadToken || currentUser?.id !== user.id) return;
-    memberData = { ...memberData, loading: false, error: "Your account is signed in, but its library data could not load. Check that the member-library database migration has been applied." };
+    memberData = {
+      ...memberData,
+      loading: false,
+      error:
+        "Your account is signed in, but its library data could not load. Check that the member-library database migration has been applied.",
+    };
   }
   renderMemberData();
 }
@@ -309,7 +549,11 @@ window.addEventListener("divy:favorite-toggle", async event => {
     : supabase.from("user_saved_packs").delete().eq("user_id", currentUser.id).eq("pack_id", packId);
   const { error } = await query;
   if (error && error.code !== "23505") {
-    const { data } = await supabase.from("user_saved_packs").select("pack_id").eq("user_id", currentUser.id).order("saved_at", { ascending: false });
+    const { data } = await supabase
+      .from("user_saved_packs")
+      .select("pack_id")
+      .eq("user_id", currentUser.id)
+      .order("saved_at", { ascending: false });
     if (data) {
       memberData.saved = data.map(row => row.pack_id);
       window.DIVY_LIBRARY?.setAccountSavedPacks(currentUser.id, memberData.saved);
@@ -351,12 +595,13 @@ window.DIVY_AUTH = {
     if (error) throw error;
     return data.session;
   },
-  getUser() { return currentUser; },
+  getUser() {
+    return currentUser;
+  },
   open,
   async refreshMemberData() {
     if (!configured || !currentUser) return;
     memberLoadToken += 1;
-    memberLoadUserId = currentUser.id;
     memberLoadPromise = loadMemberData(currentUser, memberLoadToken);
     await memberLoadPromise;
   },
@@ -367,36 +612,104 @@ const adminStats = overlay.querySelector(".member-admin-stats");
 const adminControls = [...overlay.querySelectorAll(".member-admin-controls > *")];
 async function adminCall(payload) {
   const session = await window.DIVY_AUTH.getSession();
-  const response = await fetch(`${config.url.replace(/\/$/, "")}/functions/v1/razorpay-admin`, { method:"POST", headers:{apikey:config.anonKey,Authorization:`Bearer ${session?.access_token||""}`,"Content-Type":"application/json"}, body:JSON.stringify(payload) });
-  const result = await response.json().catch(()=>({}));
+  const response = await fetch(`${config.url.replace(/\/$/, "")}/functions/v1/razorpay-admin`, {
+    method: "POST",
+    headers: {
+      apikey: config.anonKey,
+      Authorization: `Bearer ${session?.access_token || ""}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+  const result = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(result.error || "Sandbox admin request failed.");
   return result;
 }
-overlay.querySelector(".member-admin-refresh").addEventListener("click",async()=>{
-  const [from,to,customer,status,packageId,collectionId]=adminControls;
-  adminStats.textContent="Loading test transactions…";
+overlay.querySelector(".member-admin-refresh").addEventListener("click", async () => {
+  const [from, to, customer, status, packageId, collectionId] = adminControls;
+  adminStats.textContent = "Loading test transactions…";
   try {
-    const data=await adminCall({action:"dashboard",from:from.value?new Date(`${from.value}T00:00:00`).toISOString():undefined,to:to.value?new Date(`${to.value}T23:59:59`).toISOString():undefined,customer:customer.value.trim()||undefined,status:status.value||undefined,package_id:packageId.value||undefined,collection_id:collectionId.value||undefined});
-    const c=data.counts||{};adminStats.textContent=`${c.total_orders||0} orders · ${c.successful||0} captured · ${c.failed||0} failed · gross test ₹${((c.gross_test_paise||0)/100).toFixed(2)} · refunds ₹${((c.refunds_paise||0)/100).toFixed(2)} · net test ₹${((c.net_test_paise||0)/100).toFixed(2)}`;
+    const data = await adminCall({
+      action: "dashboard",
+      from: from.value ? new Date(`${from.value}T00:00:00`).toISOString() : undefined,
+      to: to.value ? new Date(`${to.value}T23:59:59`).toISOString() : undefined,
+      customer: customer.value.trim() || undefined,
+      status: status.value || undefined,
+      package_id: packageId.value || undefined,
+      collection_id: collectionId.value || undefined,
+    });
+    const c = data.counts || {};
+    adminStats.textContent = `${c.total_orders || 0} orders · ${c.successful || 0} captured · ${c.failed || 0} failed · gross test ₹${((c.gross_test_paise || 0) / 100).toFixed(2)} · refunds ₹${((c.refunds_paise || 0) / 100).toFixed(2)} · net test ₹${((c.net_test_paise || 0) / 100).toFixed(2)}`;
     adminOutput.replaceChildren();
-    for(const order of (data.orders||[]).slice(0,100)) {
-      const line=document.createElement("div");line.className="member-test-item";
-      const info=document.createElement("span");info.textContent=`${new Date(order.created_at).toLocaleString()} · ${order.customer_email||order.user_id} · ${order.package_id} · ₹${(order.amount_paise/100).toFixed(2)} · ${order.status} · ${order.razorpay_order_id}`;line.append(info);
-      const tx=(data.transactions||[]).find(item=>item.order_id===order.id&&item.status==="captured");
-      if(tx){const refund=document.createElement("button");refund.type="button";refund.textContent="Refund test payment";refund.addEventListener("click",async()=>{const remaining=Number(tx.amount_paise)-Number(tx.amount_refunded_paise||0);if(remaining<100)return window.alert("No refundable amount remains.");const entry=window.prompt(`Enter refund amount in rupees (blank = full remaining amount, up to ₹${(remaining/100).toFixed(2)}):`);if(entry===null)return;const amount=entry.trim()?Math.round(Number(entry)*100):undefined;if(amount!==undefined&&(!Number.isFinite(amount)||amount<100||amount>remaining))return window.alert("Enter a valid amount within the remaining refundable balance.");if(!window.confirm("Submit this refund to Razorpay Test Mode?"))return;try{const result=await adminCall({action:"refund",payment_id:tx.razorpay_payment_id,amount_paise:amount});window.alert(`Test refund ${result.status}: ₹${(result.amount_paise/100).toFixed(2)}. No real money is involved.`);overlay.querySelector(".member-admin-refresh").click();await window.DIVY_AUTH.refreshMemberData()}catch(error){window.alert(error.message)}});line.append(refund)}
+    for (const order of (data.orders || []).slice(0, 100)) {
+      const line = document.createElement("div");
+      line.className = "member-test-item";
+      const info = document.createElement("span");
+      info.textContent = `${new Date(order.created_at).toLocaleString()} · ${order.customer_email || order.user_id} · ${order.package_id} · ₹${(order.amount_paise / 100).toFixed(2)} · ${order.status} · ${order.razorpay_order_id}`;
+      line.append(info);
+      const tx = (data.transactions || []).find(
+        item => item.order_id === order.id && item.status === "captured"
+      );
+      if (tx) {
+        const refund = document.createElement("button");
+        refund.type = "button";
+        refund.textContent = "Refund test payment";
+        refund.addEventListener("click", async () => {
+          const remaining = Number(tx.amount_paise) - Number(tx.amount_refunded_paise || 0);
+          if (remaining < 100) return window.alert("No refundable amount remains.");
+          const entry = window.prompt(
+            `Enter refund amount in rupees (blank = full remaining amount, up to ₹${(remaining / 100).toFixed(2)}):`
+          );
+          if (entry === null) return;
+          const amount = entry.trim() ? Math.round(Number(entry) * 100) : undefined;
+          if (amount !== undefined && (!Number.isFinite(amount) || amount < 100 || amount > remaining))
+            return window.alert("Enter a valid amount within the remaining refundable balance.");
+          if (!window.confirm("Submit this refund to Razorpay Test Mode?")) return;
+          try {
+            const result = await adminCall({
+              action: "refund",
+              payment_id: tx.razorpay_payment_id,
+              amount_paise: amount,
+            });
+            window.alert(
+              `Test refund ${result.status}: ₹${(result.amount_paise / 100).toFixed(2)}. No real money is involved.`
+            );
+            overlay.querySelector(".member-admin-refresh").click();
+            await window.DIVY_AUTH.refreshMemberData();
+          } catch (error) {
+            window.alert(error.message);
+          }
+        });
+        line.append(refund);
+      }
       adminOutput.append(line);
     }
-    const webhook=document.createElement("p");webhook.textContent=`Recent webhook events: ${(data.webhook_events||[]).length}`;adminOutput.append(webhook);
-  } catch(error) { adminStats.textContent=error.message; }
+    const webhook = document.createElement("p");
+    webhook.textContent = `Recent webhook events: ${(data.webhook_events || []).length}`;
+    adminOutput.append(webhook);
+  } catch (error) {
+    adminStats.textContent = error.message;
+  }
 });
-overlay.querySelector(".member-admin-reset").addEventListener("click",async()=>{
-  if (!window.confirm("Reset all local Razorpay sandbox records? This removes test history and sandbox access records, but does not delete Razorpay-side test records or accounts.")) return;
-  if (window.prompt('Type RESET_TEST_DATA to confirm the sandbox reset:') !== "RESET_TEST_DATA") return;
-  try { await adminCall({action:"reset",confirmation:"RESET_TEST_DATA"});adminStats.textContent="Sandbox records reset. Razorpay-side records are unchanged.";adminOutput.textContent="";await window.DIVY_AUTH.refreshMemberData(); }
-  catch(error) { adminStats.textContent=error.message; }
+overlay.querySelector(".member-admin-reset").addEventListener("click", async () => {
+  if (
+    !window.confirm(
+      "Reset all local Razorpay sandbox records? This removes test history and sandbox access records, but does not delete Razorpay-side test records or accounts."
+    )
+  )
+    return;
+  if (window.prompt("Type RESET_TEST_DATA to confirm the sandbox reset:") !== "RESET_TEST_DATA") return;
+  try {
+    await adminCall({ action: "reset", confirmation: "RESET_TEST_DATA" });
+    adminStats.textContent = "Sandbox records reset. Razorpay-side records are unchanged.";
+    adminOutput.textContent = "";
+    await window.DIVY_AUTH.refreshMemberData();
+  } catch (error) {
+    adminStats.textContent = error.message;
+  }
 });
 
-form.addEventListener("submit", async (event) => {
+form.addEventListener("submit", async event => {
   event.preventDefault();
   if (busy) return;
   if (!configured) {
@@ -408,8 +721,15 @@ form.addEventListener("submit", async (event) => {
   const password = String(data.get("password") || "");
   const confirm = String(data.get("confirm") || "");
   if (!email || !form.elements.email.validity.valid) return setMessage("Enter a valid email address.", true);
-  if ((mode === "login" || mode === "signup") && password.length < 8) return setMessage("Use a password with at least 8 characters.", true);
-  if (mode === "recovery" && (confirm.length < 8 || password !== confirm)) return setMessage(password !== confirm ? "Those passwords don’t match." : "Use at least 8 characters for your new password.", true);
+  if ((mode === "login" || mode === "signup") && password.length < 8)
+    return setMessage("Use a password with at least 8 characters.", true);
+  if (mode === "recovery" && (confirm.length < 8 || password !== confirm))
+    return setMessage(
+      password !== confirm
+        ? "Those passwords don’t match."
+        : "Use at least 8 characters for your new password.",
+      true
+    );
 
   busy = true;
   submit.disabled = true;
@@ -419,17 +739,36 @@ form.addEventListener("submit", async (event) => {
   try {
     let result;
     if (mode === "signup") {
-      result = await supabase.auth.signUp({ email, password, options: { data: { display_name: String(data.get("name") || "").trim() }, emailRedirectTo: location.href.split("#")[0] } });
-      if (!result.error) setMessage(result.data.session ? "Your account is ready. You’re signed in." : "Check your email for a confirmation link to finish creating your account."); if (!result.error && !result.data.session) resend.hidden = false;
+      result = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { display_name: String(data.get("name") || "").trim() },
+          emailRedirectTo: location.href.split("#")[0],
+        },
+      });
+      if (!result.error)
+        setMessage(
+          result.data.session
+            ? "Your account is ready. You’re signed in."
+            : "Check your email for a confirmation link to finish creating your account."
+        );
+      if (!result.error && !result.data.session) resend.hidden = false;
     } else if (mode === "login") {
       result = await supabase.auth.signInWithPassword({ email, password });
-      if (!result.error) { setMessage("You’re signed in."); await syncSession(result.data.session); }
+      if (!result.error) {
+        setMessage("You’re signed in.");
+        await syncSession(result.data.session);
+      }
     } else if (mode === "forgot") {
       result = await supabase.auth.resetPasswordForEmail(email, { redirectTo: location.href.split("#")[0] });
       if (!result.error) setMessage("If an account uses that email, a password reset link is on its way.");
     } else if (mode === "recovery") {
       result = await supabase.auth.updateUser({ password });
-      if (!result.error) { setMessage("Password updated. You’re signed in."); await syncSession((await supabase.auth.getSession()).data.session); }
+      if (!result.error) {
+        setMessage("Password updated. You’re signed in.");
+        await syncSession((await supabase.auth.getSession()).data.session);
+      }
     }
     if (result?.error) setMessage(result.error.message || "That didn’t work. Please try again.", true);
   } catch {
@@ -455,10 +794,13 @@ signOut.addEventListener("click", async () => {
   const { error } = await supabase.auth.signOut();
   signOut.disabled = false;
   if (error) setMessage("Could not log out. Please try again.", true);
-  else { setMode("login"); setMessage("You’re logged out."); }
+  else {
+    setMode("login");
+    setMessage("You’re logged out.");
+  }
 });
 const originalSetMode = setMode;
-setMode = function(next) {
+setMode = function (next) {
   originalSetMode(next);
   signOut.hidden = next !== "account";
 };

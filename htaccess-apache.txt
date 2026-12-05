@@ -22,4 +22,4 @@ Header set Referrer-Policy "strict-origin-when-cross-origin"
 <FilesMatch "\.(md|ps1|csv|toml|sql|ts|example)$|^library-.*\.json$">
 Require all denied
 </FilesMatch>
-RedirectMatch 404 ^/(supabase|\.git|__l5e)(/|$)
+RedirectMatch 404 ^/(supabase|docs|tools|\.git)(/|$)
