@@ -79,7 +79,7 @@ Zero runtime dependencies for the site itself (static HTML/CSS/vanilla JS) → n
 | S1 | 🔴 **Critical (env)** | Project was **paused** → DNS NXDOMAIN, all auth/functions dead | ✅ **Fixed** — resumed 2026-12-05 |
 | S2 | 🟠 High (env) | `PAYMENT_ALLOWED_ORIGINS` secret **missing** → local dev CORS would fail | ✅ **Fixed** — secret added, verified live |
 | S3 | 🟡 Medium | **No rate limiting** on payment endpoints | ⏳ **Open decision (B5)** |
-| S4 | 🟡 Medium | **Email quota exhausted** → `429` on signup, confirmation mail undeliverable | ⏳ Owner action |
+| S4 | 🟡 Medium | **Email quota exhausted** → `429` on signup, confirmation mail undeliverable | ✅ **Fixed 2026-12-05** — custom Gmail SMTP added, limit lifted to 30/hr (verified: 4 signups → `200`, `confirmation_sent_at` set) |
 | S5 | 🟡 Medium | **Webhook URL not registered** in Razorpay → browser-closed payments unfulfilled | ⏳ Owner action |
 | S6 | 🟢 Low | `styles.css` diverged from `styles.src.css` (violates project rule R2.3) | ⚠️ Known |
 | S7 | 🟢 Low | Collection list duplicated across 4 files (violates R2.7) | ⚠️ Known |

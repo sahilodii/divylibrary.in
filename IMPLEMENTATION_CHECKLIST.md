@@ -191,4 +191,4 @@ Status legend: `[ ]` not started · `[~]` in progress · `[x]` done & verified �
 | **B4** | **Supabase CLI** | ✅ **RESOLVED** — installed (v3.5.0) |
 | **B5** | **Rate limiting decision** | ⏳ **OPEN** — add Supabase/Edge rate limiting, or accept risk in test mode? |
 | **B6** | **Webhook URL registration** | ⏳ **OPEN** — needs manual Razorpay dashboard step (see §3.5) |
-| **B7** | **Email quota exhausted** | ⏳ **OPEN** — `429 over_email_send_rate_limit`; real signups can't send confirmation mail |
+| **B7** | **Email quota exhausted** | ✅ **RESOLVED 2026-12-05** — custom Gmail SMTP enabled; limit 2/hr → **30/hr**; verified with 4 signups (all `200`, `confirmation_sent_at` set) |

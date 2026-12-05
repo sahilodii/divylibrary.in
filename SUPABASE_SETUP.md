@@ -103,16 +103,28 @@ supabase functions deploy razorpay-create-order   # (and the rest)
 
 ---
 
-## 6. Known issue — email quota
+## 6. Email sending — RESOLVED (2026-12-05)
 
-Signup currently returns `429 over_email_send_rate_limit`. Confirmation emails cannot be sent.
+**Problem:** built-in Supabase SMTP was hard-limited to **2 emails/hour** (free plan, field locked) → `429 over_email_send_rate_limit`.
 
-**Options:**
-- Wait for the quota to reset, or
-- Configure a custom SMTP provider (Authentication → Emails), or
-- For testing only: create auto-confirmed users via Dashboard → Users → Add user → *Create new user* (auto-confirm enabled)
+**Fix applied:** enabled **custom SMTP** (Authentication → Emails → SMTP Settings).
 
-Do **not** disable "Confirm email" in production to work around this.
+| Setting | Value |
+|---|---|
+| Sender email | `knowledgebydigitallibrary@gmail.com` |
+| Sender name | `Divy Library` |
+| Host | `smtp.gmail.com` |
+| Port | `587` |
+| Username | `knowledgebydigitallibrary@gmail.com` |
+| Password | Gmail **App Password** (16 chars) — stored encrypted, never echoed back |
+
+**Result:** rate limit raised **2/hr → 30/hr**.
+
+**Verified:** 4 signups executed, all returned `200` with `confirmation_sent_at` set (proves the email was dispatched to SMTP).
+
+> ⚠️ Supabase shows an advisory: *"the SMTP provider you entered is designed for sending personal rather than transactional email messages. Email deliverability may be impacted."* This is a warning, not an error. Gmail may throttle or flag bulk auth email. If deliverability becomes a problem, migrate to a transactional provider (Resend, SendGrid, Mailgun) — same form, different credentials.
+
+> **Never disable "Confirm email"** to work around sending problems. It removes email verification entirely.
 
 ---
 
