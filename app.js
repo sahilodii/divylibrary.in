@@ -153,7 +153,10 @@
         '<article class="pack" data-cat="' +
         p[0] +
         '" data-search="' +
-        (p[1] + " " + p[2] + " " + p[3]).toLowerCase() +
+        // Search corpus = title + label + topics + cover title only. Deliberately
+        // NOT textContent, which also contains UI chrome ("Save", "95% OFF",
+        // "₹180 / pack", "VIEW PACK") and made those words match every card.
+        (p[1] + " " + p[2] + " " + p[3] + " " + p[4]).toLowerCase() +
         '"><div class="art"><span class="sale">95% OFF</span><img loading="lazy" src="' +
         p[5] +
         '" alt="' +
@@ -216,11 +219,14 @@
     search = document.getElementById("search");
   function filter() {
     let n = 0;
+    // trim so " history " behaves like "history"; type="search" strips newlines
+    // but keeps leading spaces and tabs, which previously returned 0 results.
+    const q = search.value.trim().toLowerCase();
     cards.forEach(c => {
       const ok =
         (active === "all" || c.dataset.cat === active) &&
         (!savedOnly || hasSaved("packs", c.dataset.cat)) &&
-        (!search.value || c.textContent.toLowerCase().includes(search.value.toLowerCase()));
+        (!q || (c.dataset.search || "").includes(q));
       c.hidden = !ok;
       if (ok) n++;
     });
@@ -239,6 +245,10 @@
     b =>
       (b.onclick = () => {
         active = b.dataset.filter;
+        // Match openPack() and [data-jump]: choosing a category resets the
+        // query. Previously the stale term was kept and ANDed with the chip,
+        // so clicking "Hindi" while "mind" was in the box showed 0 results.
+        search.value = "";
         document.querySelectorAll(".filter").forEach(x => x.classList.toggle("active", x === b));
         filter();
       })

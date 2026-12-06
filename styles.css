@@ -327,17 +327,6 @@ img {
   font-size: 22px;
   color: var(--muted);
 }
-.search-wrap kbd {
-  position: absolute;
-  right: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-  font: 700 11px var(--sans);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 2px 7px;
-  color: var(--muted);
-}
 .search,
 .sort {
   height: 52px;
@@ -349,11 +338,35 @@ img {
 }
 .search {
   width: 100%;
-  padding: 0 52px 0 50px;
+  /* right padding was 52px to clear the removed "/" <kbd> hint */
+  padding: 0 20px 0 50px;
 }
+/* Root-cause fix: the select previously kept the native OS chrome
+   (appearance:auto) while being forced into a 99px pill, so the platform's
+   square dropdown button clashed with the radius. Reset it and draw our own
+   chevron in --ink so it follows the active theme. */
 .sort {
-  padding: 0 20px;
+  padding: 0 40px 0 20px;
   margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  font-weight: 700;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 11 7' fill='none'%3E%3Cpath d='M1 1l4.5 4.5L10 1' stroke='%2314201a' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 17px center;
+  background-size: 11px 7px;
+}
+[data-theme="dark"] .sort {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 11 7' fill='none'%3E%3Cpath d='M1 1l4.5 4.5L10 1' stroke='%23ece5d4' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.sort:hover {
+  border-color: var(--ink);
+}
+.sort:focus {
+  border-color: var(--green);
+  outline: 0;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--green) 22%, transparent);
 }
 .search:focus {
   border-color: var(--green);

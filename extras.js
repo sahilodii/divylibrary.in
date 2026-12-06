@@ -237,15 +237,11 @@
       list.sort((a, b) => a.querySelector("h3").textContent.localeCompare(b.querySelector("h3").textContent));
     list.forEach(c => grid.append(c));
   });
-  // Keyboard: "/" focuses search, Esc closes dialogs
+  // Keyboard: Esc closes dialogs. The "/" focus-search shortcut and its
+  // visible <kbd> indicator were removed: the indicator was visual noise and
+  // the handler fought with focus() over scroll position. The header search
+  // button (#jump) still focuses the field. Typing "/" in an input is untouched.
   addEventListener("keydown", e => {
-    const t = e.target,
-      typing = /INPUT|TEXTAREA|SELECT/.test(t.tagName);
-    if (e.key === "/" && !typing) {
-      e.preventDefault();
-      $("#library").scrollIntoView({ behavior: "smooth" });
-      $("#search").focus();
-    }
     if (e.key === "Escape")
       document
         .querySelector(
