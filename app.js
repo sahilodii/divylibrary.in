@@ -480,8 +480,10 @@
     }
   });
   document.addEventListener("keydown", e => {
-    if (e.target.closest(".featured-layout") && e.key === "ArrowRight") slide(i + 1);
-    if (e.target.closest(".featured-layout") && e.key === "ArrowLeft") slide(i - 1);
+    // optional chaining: e.target can be the document itself (synthetic events,
+    // or some IME/edge cases), which has no .closest()
+    if (e.target.closest?.(".featured-layout") && e.key === "ArrowRight") slide(i + 1);
+    if (e.target.closest?.(".featured-layout") && e.key === "ArrowLeft") slide(i - 1);
   });
   document.getElementById("buy").onclick = () => window.DIVY_PAYMENTS?.openPack("complete_library");
   const offer = document.getElementById("offer");
