@@ -1091,10 +1091,18 @@ async function loadMemberData(user, token) {
     const savedIds = new Set((currentSaved || []).map((row) => row.pack_id));
     const guestIds = readGuestSavedPacks().filter((id) => !savedIds.has(id));
     if (guestIds.length) {
-      const { error } = await supabase
+      // Merging a guest's local favourites is a convenience, not the profile
+      // itself. A rejected row (stale pack id, or a duplicate created by a
+      // save that raced this load) used to be thrown, which blanked the whole
+      // profile. Log it and carry on — the reads below are what matter.
+      const { error: mergeError } = await supabase
         .from("user_saved_packs")
         .insert(guestIds.map((pack_id) => ({ user_id: user.id, pack_id })));
-      if (error) throw error;
+      if (mergeError)
+        console.warn(
+          "Divy Library: guest saved packs were not merged into the account",
+          mergeError,
+        );
     }
     const [savedResult, purchaseResult] = await Promise.all([
       supabase
@@ -1153,13 +1161,34 @@ async function loadMemberData(user, token) {
       error: "",
     };
     window.DIVY_LIBRARY?.setAccountSavedPacks(user.id, memberData.saved);
-  } catch {
+  } catch (loadError) {
     if (token !== memberLoadToken || currentUser?.id !== user.id) return;
+    // The real cause used to be discarded here, so every failure — an expired
+    // token, a rejected write, a network blip — was reported as a missing
+    // database migration even when the schema was fine. Log it, and only
+    // mention the migration when the error really does say the table is absent.
+    console.error(
+      "Divy Library: member library data failed to load",
+      loadError,
+    );
+    const detail = String(
+      loadError?.message || loadError?.code || loadError || "",
+    );
+    const missingTable =
+      /PGRST205|42P01|does not exist|schema cache|could not find relationship/i.test(
+        detail,
+      );
+    const expired = /JWT|refresh token|Not authenticated|PGRST301|401/i.test(
+      detail,
+    );
     memberData = {
       ...memberData,
       loading: false,
-      error:
-        "Your account is signed in, but its library data could not load. Check that the member-library database migration has been applied.",
+      error: missingTable
+        ? "Your account is signed in, but its library data could not load. Check that the member-library database migration has been applied."
+        : expired
+          ? "Your session has expired. Sign in again to see your library."
+          : "Your account is signed in, but its library data could not load. Try again in a moment — if it keeps happening, open the browser console for the exact reason.",
     };
   }
   renderMemberData();
