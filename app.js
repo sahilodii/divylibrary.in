@@ -121,7 +121,12 @@
       180,
     ],
   ];
-  const favKey = window.DIVY_STORAGE_KEYS.saved;
+  // auth-config.js owns the frozen key, but that file can be served stale
+  // independently of this one. Reading an undefined global here threw and
+  // killed the entire IIFE above, so nothing rendered at all — no cards, no
+  // search, no filters. The fallback is the same frozen value, so stored data
+  // is untouched (PROJECT_RULES R2.4: the string never changes).
+  const favKey = window.DIVY_STORAGE_KEYS?.saved || "divyLibrarySavedV1";
   let saved;
   try {
     saved = JSON.parse(localStorage.getItem(favKey) || '{"packs":[],"categories":[]}');

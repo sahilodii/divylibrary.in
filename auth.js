@@ -1064,7 +1064,11 @@ function renderMemberData() {
 function readGuestSavedPacks() {
   try {
     const saved = JSON.parse(
-      localStorage.getItem(window.DIVY_STORAGE_KEYS.saved) || "{}",
+      // Same frozen value as auth-config.js; defaulted here so a stale copy of
+      // that file cannot break reading a guest's locally saved packs.
+      localStorage.getItem(
+        window.DIVY_STORAGE_KEYS?.saved || "divyLibrarySavedV1",
+      ) || "{}",
     );
     const allowed = new Set(
       [...document.querySelectorAll(".pack[data-cat]")].map(
@@ -1120,7 +1124,9 @@ async function loadMemberData(user, token) {
     if (savedResult.error) throw savedResult.error;
     if (purchaseResult.error) throw purchaseResult.error;
     if (token !== memberLoadToken || currentUser?.id !== user.id) return;
-    localStorage.removeItem(window.DIVY_STORAGE_KEYS.saved);
+    localStorage.removeItem(
+      window.DIVY_STORAGE_KEYS?.saved || "divyLibrarySavedV1",
+    );
     let sandbox = { access: [], transactions: [], orders: [] };
     try {
       const response = await fetch(
