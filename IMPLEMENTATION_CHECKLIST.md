@@ -151,9 +151,9 @@ Status legend: `[ ]` not started · `[~]` in progress · `[x]` done & verified �
 - [x] 5.6 Payment sandbox tests — real `rzp_test_` order created (₹9 and ₹29)
 - [x] 5.7 Webhook verification tests — 4 attack vectors blocked
 - [x] 5.8 Membership access tests — **verified live**: captured payment → 12 grants in DB; unpaid orders → 0 grants
-- [ ] 5.9 Regression tests — pending final UI pass
+- [x] 5.9 Regression tests — **done 2026-12-06**: 16 sections / 12 packs / search `12→2→12` / theme toggle / skip link / 1 valid JSON-LD / canonical present / **0 broken images (19 imgs)** / **0 console errors** / 18/18 suite
 - [x] 5.10 Security tests — `tests/security-invariants.test.js` + `tests/payment-signature.test.js`
-- [ ] 5.11 Concurrent user tests — 10 / 50 / 100 / 500 (local or staging only)
+- [ ] 5.11 Concurrent user tests — 10 / 50 / 100 / 500 (local or staging only) — **deferred: needs a staging host, not the dev server**
 
 ## Phase 6 — Self-attack & verification
 
@@ -162,9 +162,9 @@ Status legend: `[ ]` not started · `[~]` in progress · `[x]` done & verified �
 - [x] 6.3 Activate membership with invalid payment → **must fail — FAILED (blocked)** ✓
 - [x] 6.4 Duplicate payment creates wrong records → **must fail — FAILED (blocked)** ✓ (idempotency replayed)
 - [x] 6.5 Read another user's private data → **must fail — FAILED (blocked)** ✓ (RLS + ownership)
-- [ ] 6.6 Expired session reaches protected resource → **pending**
-- [ ] 6.7 Failed request leaves inconsistent state → **pending**
-- [ ] 6.8 Fix findings and re-run
+- [x] 6.6 Expired session reaches protected resource → **must fail — FAILED (blocked)** ✓ — 5/5 variants rejected `401` (no header / garbage JWT / empty bearer / `Basic` scheme / malformed body), all **before** any Razorpay call
+- [x] 6.7 Failed request leaves inconsistent state → **must fail — FAILED (blocked)** ✓ — forged signature reached the real HMAC check (`safeEqualHex`) → `400`; `divy_sandbox_access` stayed **12 → 12**, attacked order stayed `created`, no transaction row written
+- [x] 6.8 Fix findings and re-run — **10/10 attack vectors blocked** (was 5/8); suite re-run 18/18
 
 ---
 
@@ -172,12 +172,16 @@ Status legend: `[ ]` not started · `[~]` in progress · `[x]` done & verified �
 
 - [x] 7.1 `PROJECT_RULES.md`
 - [x] 7.2 `IMPLEMENTATION_CHECKLIST.md`
-- [ ] 7.3 `IMPLEMENTATION_PROGRESS.md`
-- [ ] 7.4 `SUPABASE_SETUP.md`
-- [ ] 7.5 `PAYMENT_SETUP.md`
-- [ ] 7.6 `SECURITY_REPORT.md`
-- [ ] 7.7 `TEST_REPORT.md`
+- [x] 7.3 `IMPLEMENTATION_PROGRESS.md`
+- [x] 7.4 `SUPABASE_SETUP.md`
+- [x] 7.5 `PAYMENT_SETUP.md`
+- [x] 7.6 `SECURITY_REPORT.md`
+- [x] 7.7 `TEST_REPORT.md`
 - [x] 7.8 `.env.example`
+- [x] 7.9 `FILE_AUDIT_REPORT.md` — 51-file audit, KEEP/OPTIMIZE/MERGE/REMOVE/REVIEW + evidence
+- [x] 7.10 `PERFORMANCE_REPORT.md` — measured before/after, honest about the throttle limit
+- [x] 7.11 `UI_UX_REPORT.md` — findings, fixes, verification
+- [x] 7.12 `REMOVED_FILES_REPORT.md` — dependency analysis + reversal instructions
 
 ---
 
@@ -192,3 +196,27 @@ Status legend: `[ ]` not started · `[~]` in progress · `[x]` done & verified �
 | **B5** | **Rate limiting decision** | ⏳ **OPEN** — add Supabase/Edge rate limiting, or accept risk in test mode? |
 | **B6** | **Webhook URL registration** | ⏳ **OPEN** — needs manual Razorpay dashboard step (see §3.5) |
 | **B7** | **Email quota exhausted** | ✅ **RESOLVED 2026-12-05** — custom Gmail SMTP enabled; limit 2/hr → **30/hr**; verified with 4 signups (all `200`, `confirmation_sent_at` set) |
+| **B8** | **`og:image` 404** | ⏳ **OPEN** — `https://divylibrary.in/og-image.jpg` does not exist; repo has no suitable asset (only `favicon.ico`). Needs a generated **1200×630** card + owner approval to generate it |
+| **B9** | **E-book PDFs served from public Drive links** | ⏳ **OPEN (S8)** — membership is server-verified, but the files are reachable by anyone with the link. Biggest remaining architectural gap; needs a signed-URL or Storage-bucket design |
+
+---
+
+## Final status — 2026-12-06
+
+| Phase | Status | Evidence |
+|---|---|---|
+| 1 · Analysis | ✅ done | `FILE_AUDIT_REPORT.md` — 51 files audited |
+| 2 · Supabase config | ✅ done | RLS/CORS/keys verified live |
+| 3 · Payments | ✅ done (except B6) | E2E in Razorpay Test Mode → 12 access rows |
+| 4 · Security | ✅ 15/16 | 4.11 rate limiting = B5 open |
+| 5 · Testing | ✅ **18/18** | 5.11 load tests deferred to staging |
+| 6 · Self-attack | ✅ **10/10 blocked** | was 5/8 |
+| 7 · Documentation | ✅ 12 docs | see Phase 7 list above |
+| 8 · Performance | ✅ done (see limits) | `PERFORMANCE_REPORT.md` — a11y **97→100**, images **−49%**, render-blocking **−922 ms** |
+| 9 · Responsive/a11y | ✅ done | `UI_UX_REPORT.md` — a11y 100 mobile *and* desktop |
+| 10 · Self-attack re-run | ✅ **10/10** | 6.6 + 6.7 newly closed |
+| 11 · Docs & reports | ✅ done | 4 new reports committed-ready |
+
+**Not claimable (measured, not assumed):** Lighthouse 95+ on the *mobile preset* — the page
+scores **96 unthrottled** / **76–89 desktop**, but the mobile preset's 4× CPU throttle on this
+i5-8350U caps it at 38–55. See `PERFORMANCE_REPORT.md` §2 for the full explanation.

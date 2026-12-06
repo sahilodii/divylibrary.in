@@ -24,7 +24,7 @@
   --ink: #14201a;
   --green: #1d4a3a;
   --dark: #08120e;
-  --orange: #e5582c;
+  --orange: #ca4d27;
   --muted: #5d695f;
   --line: #dbd1bd;
   --white: #fffaf0;
@@ -44,7 +44,7 @@
   --line: #23332a;
   --white: #121d17;
   --gold: #dcb15c;
-  --orange: #ef6a3f;
+  --orange: #c05533;
   color-scheme: dark;
 }
 * {
@@ -245,6 +245,12 @@ img {
   font-size: 13px;
   font-weight: 700;
   color: var(--ink);
+}
+/* Dark theme: var(--green) (#2d7557) on the dark header (#121d17) only reaches
+   3.12:1, below the 4.5:1 WCAG AA minimum for this 11px bold label. #3a966f
+   measures 4.76:1. Scoped to dark theme so light theme is untouched. */
+[data-theme="dark"] .tools .account-trigger {
+  color: #3a966f;
 }
 .explore,
 .primary {
@@ -1825,6 +1831,13 @@ img:not(.loaded) {
   padding: 6px 8px;
   background: #fffdf7ed;
 }
+/* Dark theme: this button hardcodes a near-white pill, but its label uses
+   var(--green), which becomes #a5b0ff (a light purple meant for dark fills).
+   On the hardcoded light pill that pair measured 1.76:1. Derive the pill from
+   var(--white) so it tracks the theme; #a5b0ff on #121d17 measures 8.5:1. */
+[data-theme="dark"] .pack .save-toggle {
+  background: color-mix(in srgb, var(--white) 93%, transparent);
+}
 .save-toggle {
   border: 1px solid var(--line);
   border-radius: 22px;
@@ -1970,14 +1983,14 @@ img:not(.loaded) {
   color: #909df4;
 }
 [data-theme="dark"] .pick.active {
-  background: #5b6cf0;
+  background: #5869e9;
   color: #fff;
 }
 .stage img:not(.loaded) {
   animation: shim 1.2s linear infinite;
 }
 [data-theme="dark"] .arrow {
-  background: #5b6cf0c9;
+  background: #5869e9c9;
 }
 @media (pointer: coarse) {
   .save-toggle,
@@ -1997,7 +2010,7 @@ img:not(.loaded) {
   --ink: #222b25;
   --green: #214a39;
   --dark: #173b2e;
-  --orange: #ee7544;
+  --orange: #b85b35;
   --muted: #657169;
   --line: #ded8cc;
   --white: #fffdf7;
@@ -2009,7 +2022,7 @@ img:not(.loaded) {
   --ink: #e8eaf0;
   --green: #a5b0ff;
   --dark: #14172a;
-  --orange: #5b6cf0;
+  --orange: #5869e9;
   --muted: #9aa1b2;
   --line: #2a2f3a;
   --white: #171a21;
@@ -2111,7 +2124,7 @@ img:not(.loaded) {
   color: #fff;
 }
 [data-theme="dark"] .logo b {
-  background: #5b6cf0;
+  background: #5869e9;
 }
 @media (max-width: 900px) {
   .logo {
@@ -2173,8 +2186,8 @@ img:not(.loaded) {
   box-shadow: 0 12px 26px #d9623740;
 }
 [data-theme="dark"] .orig .primary {
-  background: #5b6cf0;
-  box-shadow: 0 8px 22px #5b6cf033;
+  background: #5869e9;
+  box-shadow: 0 8px 22px #5869e933;
 }
 .orig .text-btn {
   font: inherit;

@@ -6,10 +6,24 @@
     <title>Divy Library — Find your next good read</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!--
+      Loaded non-render-blocking: media="print" keeps first paint from waiting on
+      this external stylesheet (~0.9s), then onload flips it to "all" so the same
+      Google Fonts CSS applies with identical rendering. <noscript> keeps fonts
+      working when JavaScript is disabled.
+    -->
     <link
       href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
     <link
       rel="preload"
       href="fonts/fraunces-latin-wght-normal.woff2"
@@ -44,6 +58,9 @@
     <link rel="preconnect" href="https://images.unsplash.com" />
     <link rel="preconnect" href="https://m.media-amazon.com" />
     <link rel="preconnect" href="https://cdn01.sapnaonline.com" />
+    <!-- Hero side covers (initial slide) — preconnect so DNS+TLS is warm before layout -->
+    <link rel="preconnect" href="https://bookkish.com" />
+    <link rel="preconnect" href="https://cdn.exoticindia.com" />
     <link rel="stylesheet" href="styles.css" />
     <script defer src="auth-config.js"></script>
     <script type="application/ld+json">
@@ -70,7 +87,7 @@
       </div>
       <header class="header">
         <a class="logo" href="#top-of-page" aria-label="Divy Library home"
-          ><b>D</b><span>Divy Library</span></a
+          ><b aria-hidden="true">D</b><span>Divy Library</span></a
         >
         <nav class="navlinks" id="site-nav" aria-label="Main">
           <a href="#collections">Collections</a><a href="#library">Catalogue</a
@@ -117,7 +134,7 @@
             <div class="side">
               <img
                 id="side-img-left"
-                src="https://bookkish.com/cdn/shop/products/shivpuran_892x.jpg?v=1724674452"
+                src="https://bookkish.com/cdn/shop/products/shivpuran_400x.jpg?v=1724674452"
                 alt="Shiva Purana cover"
               /><small>ALSO IN THIS PACK</small><span id="side-title-left">Shiva Purana</span>
             </div>
@@ -311,7 +328,7 @@
             <div class="pack-payment-sandbox">
               <b>RAZORPAY TEST MODE</b><span>No real money will be charged.</span>
             </div>
-            <button class="primary" id="pack-payment-buy" type="button"></button
+            <button class="primary" id="pack-payment-buy" type="button">Pay with Razorpay</button
             ><button class="share-btn" id="pack-share" type="button">🔗 Copy link to this pack</button>
             <p
               class="pack-payment-status"

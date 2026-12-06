@@ -156,7 +156,13 @@
     }
   });
   document.querySelectorAll("#prev,#forward,#next,.pick").forEach(b => b.addEventListener("click", play));
-  play();
+  // Delay the FIRST rotation instead of starting the interval at parse time.
+  // Swapping the hero src mid-load replaces the largest contentful paint with
+  // whichever slide happens to be showing when LCP is recorded, which made LCP
+  // track the carousel timer instead of the real paint. It also changes the
+  // headline while a reader is still on it. Manual controls stay immediate.
+  const startAutoplay = () => setTimeout(play, 12000);
+  document.readyState === "complete" ? startAutoplay() : addEventListener("load", startAutoplay, { once: true });
   // Scroll reveal
   if (!reduce && "IntersectionObserver" in window) {
     const io = new IntersectionObserver(

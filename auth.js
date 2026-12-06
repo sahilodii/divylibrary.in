@@ -1,4 +1,8 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+// Supabase JS is pinned to an exact version so a future 2.x release can never
+// silently change auth/session behaviour. To upgrade: check the current release,
+// update the version below, then run `node --test "tests/**/*.test.js"` and a
+// login + payment smoke test before committing.
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
 
 const config = window.DIVY_AUTH_CONFIG || {};
 const configured = Boolean(config.url && config.anonKey);
@@ -452,7 +456,7 @@ function renderMemberData() {
 
 function readGuestSavedPacks() {
   try {
-    const saved = JSON.parse(localStorage.getItem("divyLibrarySavedV1") || "{}");
+    const saved = JSON.parse(localStorage.getItem(window.DIVY_STORAGE_KEYS.saved) || "{}");
     const allowed = new Set([...document.querySelectorAll(".pack[data-cat]")].map(card => card.dataset.cat));
     return Array.isArray(saved.packs) ? [...new Set(saved.packs.filter(id => allowed.has(id)))] : [];
   } catch {
@@ -493,7 +497,7 @@ async function loadMemberData(user, token) {
     if (savedResult.error) throw savedResult.error;
     if (purchaseResult.error) throw purchaseResult.error;
     if (token !== memberLoadToken || currentUser?.id !== user.id) return;
-    localStorage.removeItem("divyLibrarySavedV1");
+    localStorage.removeItem(window.DIVY_STORAGE_KEYS.saved);
     let sandbox = { access: [], transactions: [], orders: [] };
     try {
       const response = await fetch(`${config.url.replace(/\/$/, "")}/functions/v1/razorpay-payment-history`, {
