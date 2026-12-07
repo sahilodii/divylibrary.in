@@ -1,0 +1,133 @@
+// The 12 curated packs shown on the homepage.
+//
+// Tuple order is the contract used by the catalogue renderer:
+//   [id, title, label, topics, coverTitle, coverImage, priceInr, listPriceInr]
+// Keep the ids stable: they are stored in user_saved_packs.pack_id, in the
+// payment package catalog and in Supabase RLS policies.
+export const packs = [
+  [
+    "history",
+    "History & Indian Heritage",
+    "INDIAN CLASSICS",
+    "Mahabharata · Puranas · Vedas",
+    "Mahabharata",
+    "https://cdn01.sapnaonline.com/product_media/9788172764654/sm_9788172764654.jpg",
+    9,
+    180,
+  ],
+  [
+    "mind",
+    "Psychology & Self-Mastery",
+    "MIND · HABITS",
+    "Personal growth · habits · focus",
+    "Atomic Habits",
+    "https://m.media-amazon.com/images/I/81dYhMkYd7L._AC_UF400%2C600_QL80_.jpg",
+    9,
+    180,
+  ],
+  [
+    "money",
+    "Money & Business",
+    "MONEY · WORK",
+    "Finance · investing · ideas",
+    "Psychology of Money",
+    "https://images.unsplash.com/photo-1660854088062-c178a98550cd?auto=format&fit=crop&w=500&q=80",
+    9,
+    180,
+  ],
+  [
+    "marketing",
+    "Marketing & Digital Growth",
+    "MARKETING · DIGITAL",
+    "Digital marketing · creator business",
+    "Dotcom Secrets",
+    "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=500&q=80",
+    9,
+    180,
+  ],
+  [
+    "spirituality",
+    "Spiritual Wisdom",
+    "WISDOM · ASTROLOGY",
+    "Spiritual reading · astrology",
+    "Words to Keep",
+    "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=500&q=80",
+    9,
+    180,
+  ],
+  [
+    "wellness",
+    "Holistic Health",
+    "HEALTH · WELLNESS",
+    "Yoga · Ayurveda · daily wellbeing",
+    "Rest & Restore",
+    "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=500&q=80",
+    9,
+    180,
+  ],
+  [
+    "hindi",
+    "Hindi Reading Vault",
+    "HINDI EBOOKS",
+    "Hindi bundles · mixed reading",
+    "हिंदी संग्रह",
+    "https://images.unsplash.com/photo-1519682337058-a94d519337bc?auto=format&fit=crop&w=500&q=80",
+    9,
+    180,
+  ],
+  [
+    "english",
+    "English Reading Room",
+    "ENGLISH · STORIES",
+    "Stories · novels · self-help",
+    "Stories That Stay",
+    "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=500&q=80",
+    9,
+    180,
+  ],
+  [
+    "food",
+    "Recipe & Food Library",
+    "FOOD · COOKING",
+    "Recipes · cooking collections",
+    "A Table of Ideas",
+    "https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=500&q=80",
+    9,
+    180,
+  ],
+  [
+    "kids",
+    "Kids Learning & Creativity",
+    "KIDS · CREATIVITY",
+    "Learning · coloring · comics",
+    "Make Room to Wonder",
+    "https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=500&q=80",
+    9,
+    180,
+  ],
+  [
+    "relationships",
+    "Relationships & Human Nature",
+    "RELATIONSHIPS · LIFE",
+    "Connection · communication",
+    "Better Together",
+    "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=500&q=80",
+    9,
+    180,
+  ],
+  [
+    "career",
+    "Career & Curiosity",
+    "CAREER · SKILLS",
+    "Competitive books · special topics",
+    "Keep Learning",
+    "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=500&q=80",
+    9,
+    180,
+  ],
+];
+
+/** The single "everything" entitlement id used by payments and RLS. */
+export const ALL_ACCESS_ID = "all_access";
+
+export const packIds = () => packs.map((pack) => pack[0]);
