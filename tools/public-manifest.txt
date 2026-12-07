@@ -1,0 +1,10 @@
+# Files and folders that make up the public website.
+# Everything not listed here (supabase/, tests/, tools/, docs/, dotfiles) is
+# development material and is never copied into the published build.
+index.html
+robots.txt
+sitemap.xml
+favicon.ico
+css/
+js/
+assets/

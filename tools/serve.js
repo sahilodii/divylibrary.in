@@ -1,15 +1,16 @@
 // Tiny static file server for local preview (no dependencies).
-// Usage: node tools/serve.js [port]   -> http://localhost:8000
+// Usage: node tools/serve.js [port] [root]   -> http://localhost:8000
+//   node tools/serve.js            serve the repository (development)
+//   node tools/serve.js 8001 dist  serve the public build (deployment check)
 //
-// gzip and Cache-Control mirror what htaccess-apache.txt does in production
-// (mod_deflate + mod_expires), so local Lighthouse runs measure the same
-// conditions the real site runs under instead of flagging missing compression.
+// gzip, ETag revalidation and Cache-Control mirror htaccess-apache.txt so local
+// Lighthouse runs measure the same conditions the real site runs under.
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const zlib = require("zlib");
 
-const ROOT = path.resolve(__dirname, "..");
+const ROOT = path.resolve(__dirname, "..", process.argv[3] || ".");
 const PORT = Number(process.argv[2]) || 8000;
 
 const TYPES = {
@@ -49,8 +50,8 @@ http
       return;
     }
 
-    fs.readFile(filePath, (err, data) => {
-      if (err) {
+    fs.stat(filePath, (statError, stat) => {
+      if (statError || !stat.isFile()) {
         res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
         res.end("404 Not Found: " + pathname);
         return;
@@ -58,35 +59,52 @@ http
 
       const type = TYPES[path.extname(filePath).toLowerCase()] || "application/octet-stream";
 
-      // Same cache policy as htaccess-apache.txt: HTML is always revalidated,
-      // hashed/static assets are cached for a week, images for 30 days.
-      const cacheControl = type.startsWith("text/html")
-        ? "no-cache"
-        : /\.(woff2?|png|jpe?g|webp|ico|svg)$/i.test(filePath)
-          ? "public, max-age=2592000"
-          : "public, max-age=604800";
+      // Same policy as htaccess-apache.txt: HTML/CSS/JS revalidate every time
+      // (no hashed filenames exist, so a long max-age would serve stale code),
+      // fonts and images cache for 30 days.
+      const isCacheableAsset = /\.(woff2?|png|jpe?g|webp|ico|svg)$/i.test(filePath);
+      const cacheControl = isCacheableAsset ? "public, max-age=2592000" : "no-cache";
+      const etag = `W/"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}"`;
 
-      // Compress the same types mod_deflate handles in production.
-      const compressible =
-        /^(text\/|application\/(javascript|json|xml)|image\/svg\+xml)/.test(type) && data.length > 1024;
-      const acceptsGzip = /\bgzip\b/.test(req.headers["accept-encoding"] || "");
-
-      const headers = { "Content-Type": type, "Cache-Control": cacheControl };
-
-      if (compressible && acceptsGzip) {
-        zlib.gzip(data, (gzErr, buf) => {
-          if (gzErr) {
-            res.writeHead(200, headers).end(data);
-            return;
-          }
-          headers["Content-Encoding"] = "gzip";
-          headers["Vary"] = "Accept-Encoding";
-          res.writeHead(200, headers).end(buf);
-        });
+      if (req.headers["if-none-match"] === etag) {
+        res.writeHead(304, { ETag: etag, "Cache-Control": cacheControl }).end();
         return;
       }
 
-      res.writeHead(200, headers).end(data);
+      fs.readFile(filePath, (error, data) => {
+        if (error) {
+          res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+          res.end("404 Not Found: " + pathname);
+          return;
+        }
+
+        // Compress the same types mod_deflate handles in production.
+        const compressible =
+          /^(text\/|application\/(javascript|json|xml)|image\/svg\+xml)/.test(type) &&
+          data.length > 1024;
+        const acceptsGzip = /\bgzip\b/.test(req.headers["accept-encoding"] || "");
+
+        const headers = {
+          "Content-Type": type,
+          "Cache-Control": cacheControl,
+          ETag: etag,
+          Vary: "Accept-Encoding",
+        };
+
+        if (compressible && acceptsGzip) {
+          zlib.gzip(data, (gzipError, buffer) => {
+            if (gzipError) {
+              res.writeHead(200, headers).end(data);
+              return;
+            }
+            headers["Content-Encoding"] = "gzip";
+            res.writeHead(200, headers).end(buffer);
+          });
+          return;
+        }
+
+        res.writeHead(200, headers).end(data);
+      });
     });
   })
   .listen(PORT, () => console.log(`Serving ${ROOT} -> http://localhost:${PORT}`));

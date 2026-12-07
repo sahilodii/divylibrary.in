@@ -68,6 +68,18 @@ export function initSearchFilters() {
     };
   });
 
+  // The collection cards are <div role="button" tabindex="0">, so Enter/Space
+  // does not activate them on its own. Skip when the key lands on the inner
+  // save button, which has its own handler.
+  document.querySelectorAll(".collection").forEach((card) => {
+    card.addEventListener("keydown", (event) => {
+      if (event.target === card && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        card.click();
+      }
+    });
+  });
+
   document.getElementById("jump").onclick = () => {
     document.getElementById("library").scrollIntoView({ behavior: "smooth" });
     search.focus();

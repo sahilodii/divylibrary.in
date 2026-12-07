@@ -70,6 +70,55 @@ export function slide(n) {
 export const next = () => slide(index + 1);
 export const prev = () => slide(index - 1);
 
+// Autoplay, pause on hover/focus/hidden tab, swipe. The first rotation is
+// delayed: swapping the hero image mid-load replaced the largest contentful
+// paint with whichever slide happened to be showing when LCP was recorded, so
+// LCP tracked this timer instead of the real paint (and the headline changed
+// while a reader was still on it). Manual controls stay immediate.
+function initAutoplay() {
+  const stage = document.querySelector(".stage");
+  if (!stage) return;
+  const reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  let paused = false;
+  let timer;
+
+  const play = () => {
+    clearInterval(timer);
+    if (reduce) return;
+    timer = setInterval(() => {
+      if (!paused && !document.hidden) next();
+    }, 6000);
+  };
+
+  stage.addEventListener("pointerenter", () => (paused = true));
+  stage.addEventListener("pointerleave", () => (paused = false));
+  stage.addEventListener("focusin", () => (paused = true));
+  stage.addEventListener("focusout", () => (paused = false));
+
+  let startX = null;
+  stage.addEventListener("pointerdown", (event) => {
+    startX = event.clientX;
+  });
+  stage.addEventListener("pointerup", (event) => {
+    if (startX === null) return;
+    const dx = event.clientX - startX;
+    startX = null;
+    if (Math.abs(dx) > 45) {
+      if (dx < 0) next();
+      else prev();
+      play();
+    }
+  });
+
+  document
+    .querySelectorAll("#prev,#forward,#next,.pick")
+    .forEach((button) => button.addEventListener("click", play));
+
+  const start = () => setTimeout(play, 12000);
+  if (document.readyState === "complete") start();
+  else addEventListener("load", start, { once: true });
+}
+
 export function initCarousel() {
   // Warm the cache so the first transition never waits on the network.
   slides.forEach((item) =>
@@ -94,6 +143,7 @@ export function initCarousel() {
   });
 
   refreshFavorites();
+  initAutoplay();
   // Compatibility: extras.js autoplay used to call these through window.
   window.DIVY_NEXT = next;
   window.DIVY_PREV = prev;

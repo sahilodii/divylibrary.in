@@ -15,6 +15,7 @@
 node_modules/
 
 # Build/deployment artifacts and nested reference copy - not source
+/dist/
 /__l5e/
 /divylibrary.in/
 *.zip
