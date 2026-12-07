@@ -1,0 +1,255 @@
+/* Divy Library — authentication, profile and logout styles.
+   Loaded after styles.css so it can refine the auth surface without
+   touching the site-wide rules. Moved here out of auth.js so styling
+   is a real stylesheet module instead of an injected <style> block. */
+
+/* ============================================================
+   Divy Library — auth, profile and logout surface
+   Palette, type and easing all come from the site's own tokens
+   (styles.css) so this inherits light/dark automatically.
+
+   SCOPE NOTE: styles.css owns the final look of the auth shell via the
+   higher-specificity ".auth-overlay .auth-*" layer (card radius, heading
+   font, input height/radius/fill, orange pill submit, dark member panel).
+   This stylesheet owns behaviour-adjacent styling only: layout, motion,
+   focus/hover states, the profile dropdown, the logout dialog and the
+   responsive/reduced-motion rules. Do not re-declare colours or radii
+   here for elements styles.css already styles — they would silently lose.
+   ============================================================ */
+
+/* ---------- header trigger ---------- */
+.tools .account-trigger{border:1px solid #cfc8bb;border-radius:24px;background:var(--white);color:var(--green);padding:9px 14px;font-size:12px;font-weight:800;white-space:nowrap;transition:border-color .18s var(--ease),background .18s var(--ease),transform .12s var(--ease)}
+.account-trigger:hover{border-color:var(--green);background:#edf1e9}
+.account-trigger:active{transform:scale(.97)}
+.account-trigger[aria-expanded="true"]{border-color:var(--green);background:#e6ede4}
+.account-trigger:focus-visible,.auth-close:focus-visible,.auth-submit:focus-visible,.auth-switch:focus-visible,.profile-menu-item:focus-visible,.logout-confirm:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* ---------- overlay + card ---------- */
+.auth-overlay{position:fixed;z-index:60;inset:0;display:grid;place-items:center;padding:18px;backdrop-filter:blur(6px) saturate(1.1);-webkit-backdrop-filter:blur(6px) saturate(1.1);animation:overlay-in .22s var(--ease) both}
+.auth-overlay[hidden]{display:none}
+@keyframes overlay-in{from{opacity:0}to{opacity:1}}
+.auth-card{position:relative;width:min(440px,100%);max-height:min(92vh,760px);overflow:auto;overscroll-behavior:contain;padding:34px;border:1px solid var(--line);background:var(--white);box-shadow:0 30px 80px -20px #0a151166,0 2px 8px #0a151114;animation:auth-in .28s var(--ease) both;scrollbar-width:thin}
+.auth-card[hidden]{display:none}
+@keyframes auth-in{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.auth-card[hidden]{display:none!important}
+.auth-close{position:absolute;right:14px;top:14px;width:34px;height:34px;border:0;border-radius:50%;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink);font-size:22px;line-height:1;transition:background .16s var(--ease),transform .16s var(--ease)}
+.auth-close:hover{background:color-mix(in srgb,var(--ink) 12%,transparent);transform:rotate(90deg)}
+.auth-mark{display:grid;place-items:center;width:44px;height:44px;margin-bottom:16px;color:#fff;font:700 26px var(--serif);box-shadow:0 6px 18px -6px #1d4a3a80}
+.auth-card h2{margin:0 44px 7px 0;color:var(--ink);animation:rise .34s var(--ease) both}
+.auth-intro{margin:0 0 22px;color:var(--muted);font-size:13px;line-height:1.55;animation:rise .34s .04s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+
+/* ---------- form ---------- */
+.auth-form{display:grid;gap:13px}
+.auth-field{position:relative;display:grid;gap:6px;color:var(--ink);font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;animation:rise .3s var(--ease) both}
+.auth-field input{width:100%;padding:0 14px;color:var(--ink);font:400 14.5px var(--sans);text-transform:none;letter-spacing:normal;transition:border-color .18s var(--ease),box-shadow .18s var(--ease),background .18s var(--ease)}
+.auth-field input::placeholder{color:color-mix(in srgb,var(--muted) 70%,transparent);text-transform:none}
+.auth-field input:hover{border-color:color-mix(in srgb,var(--ink) 25%,var(--line))}
+.auth-field input:focus{outline:0;border-color:var(--green);background:var(--white);box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 16%,transparent)}
+.auth-field input:user-invalid:not(:placeholder-shown){border-color:#c0503f;box-shadow:0 0 0 4px #c0503f1f}
+/* Password visibility toggle lives inside the field itself (the pattern every
+   real application uses) instead of as a text link underneath it. */
+.auth-input{position:relative;display:block}
+.auth-input input{padding-right:46px}
+.auth-pw-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer;transition:color .15s var(--ease),background .15s var(--ease),transform .12s var(--ease)}
+.auth-pw-toggle:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.auth-pw-toggle:active{transform:translateY(-50%) scale(.92)}
+.auth-pw-toggle:focus-visible{outline:3px solid var(--gold);outline-offset:-1px}
+.auth-pw-toggle svg{grid-area:1/1;width:19px;height:19px;transition:opacity .15s var(--ease),transform .18s var(--ease)}
+.auth-pw-toggle .eye-slash{opacity:0;transform:scale(.6) rotate(-12deg)}
+.auth-pw-toggle[aria-pressed="true"] .eye{opacity:0;transform:scale(.6)}
+.auth-pw-toggle[aria-pressed="true"] .eye-slash{opacity:1;transform:none}
+.auth-row{display:flex;align-items:center;justify-content:flex-end}
+.auth-switch{border:0;padding:3px 0;background:none;color:var(--green);text-decoration:underline;text-underline-offset:3px;font-size:12px;font-weight:800;cursor:pointer;transition:color .15s var(--ease),opacity .15s var(--ease)}
+.auth-switch:hover{color:var(--orange);opacity:.9}
+.auth-switch:disabled{opacity:.5;cursor:wait}
+.auth-submit{position:relative;margin-top:4px;border:0;color:#fff;font-size:14.5px;font-weight:800;letter-spacing:.01em;cursor:pointer;transition:transform .14s var(--ease),box-shadow .18s var(--ease),filter .18s var(--ease)}
+.auth-submit:hover:not(:disabled){filter:brightness(1.08);box-shadow:0 10px 24px -12px #1d4a3ab3}
+.auth-submit:active:not(:disabled){transform:translateY(1px) scale(.99)}
+.auth-submit:disabled{opacity:.72;cursor:wait;transform:none}
+.auth-submit[data-loading="1"]{color:transparent;pointer-events:none}
+.auth-submit[data-loading="1"]::after{content:"";position:absolute;left:50%;top:50%;width:17px;height:17px;margin:-8.5px 0 0 -8.5px;border:2.5px solid #ffffff66;border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.auth-message{min-height:18px;margin:2px 0 0;font-size:12.5px;line-height:1.55;color:var(--green);animation:rise .24s var(--ease) both}
+.auth-message:empty{min-height:6px}
+.auth-message.error{color:#b1453a}
+.auth-config-note{margin:18px 0 0;padding:11px 13px;border-radius:10px;background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--muted);font-size:11.5px;line-height:1.5}
+.auth-user-email{display:block;overflow-wrap:anywhere;margin:14px 0 18px;color:var(--muted);font-size:13px}
+.auth-strength{display:block;margin-top:2px;font-size:11px;font-weight:700;text-transform:none;letter-spacing:normal;color:var(--muted);transition:color .2s var(--ease)}
+.auth-strength:empty{display:none}
+
+/* ---------- mode transitions ---------- */
+.auth-form,.member-dashboard{animation:mode-in .3s var(--ease) both}
+@keyframes mode-in{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+
+/* ---------- profile: dropdown ---------- */
+.profile-menu{position:fixed;z-index:70;width:min(296px,calc(100vw - 24px));border:1px solid var(--line);border-radius:16px;background:var(--white);box-shadow:0 24px 60px -18px #0a151159,0 2px 10px #0a151114;overflow:hidden;transform-origin:top right;animation:menu-in .2s var(--ease) both}
+.profile-menu[hidden]{display:none}
+@keyframes menu-in{from{opacity:0;transform:translateY(-8px) scale(.96)}to{opacity:1;transform:none}}
+.profile-menu-head{display:flex;gap:11px;align-items:center;padding:15px 15px 13px;background:linear-gradient(150deg,color-mix(in srgb,var(--green) 10%,transparent),transparent);border-bottom:1px solid var(--line)}
+.profile-avatar{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50% 50% 50% 12px;background:linear-gradient(140deg,var(--green),#2c6a51);color:#fff;font:700 18px var(--serif);box-shadow:0 5px 14px -6px #1d4a3a99}
+.profile-id{min-width:0;flex:1}
+.profile-name{display:block;overflow:hidden;color:var(--ink);font-size:13.5px;font-weight:800;text-overflow:ellipsis;white-space:nowrap}
+.profile-email{display:block;overflow:hidden;margin-top:2px;color:var(--muted);font-size:11.5px;text-overflow:ellipsis;white-space:nowrap}
+.profile-badge{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:3px 8px;border-radius:99px;background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green);font-size:10px;font-weight:800;letter-spacing:.03em;text-transform:uppercase}
+.profile-badge::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 22%,transparent)}
+.profile-badge.pending{background:color-mix(in srgb,var(--gold) 20%,transparent);color:#8a6a24}
+.profile-menu-list{padding:6px;display:grid;gap:1px}
+.profile-menu-item{display:flex;align-items:center;gap:10px;width:100%;padding:10px 11px;border:0;border-radius:10px;background:none;color:var(--ink);font:700 13px var(--sans);text-align:left;cursor:pointer;transition:background .15s var(--ease),color .15s var(--ease),transform .12s var(--ease)}
+.profile-menu-item svg{flex:none;width:16px;height:16px;stroke:var(--muted);transition:stroke .15s var(--ease)}
+.profile-menu-item:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.profile-menu-item:hover svg{stroke:var(--green)}
+.profile-menu-item:active{transform:scale(.985)}
+.profile-menu-item.danger{color:#b1453a}
+.profile-menu-item.danger svg{stroke:#b1453a}
+.profile-menu-item.danger:hover{background:#b1453a12}
+.profile-menu-item.danger:hover svg{stroke:#b1453a}
+.profile-menu-sep{height:1px;margin:5px 8px;background:var(--line)}
+.profile-menu-foot{padding:8px 15px 11px;color:var(--muted);font-size:10.5px;text-align:center}
+
+/* ---------- profile: page inside card ---------- */
+.auth-card:has(.member-dashboard:not([hidden])){width:min(780px,100%)}
+.member-dashboard{display:grid;gap:16px}
+.member-welcome{display:flex;gap:14px;align-items:center;padding:18px;border-radius:16px;background:linear-gradient(140deg,var(--green),#2c6a51);color:#fff;box-shadow:0 16px 34px -20px #1d4a3ab3;animation:rise .34s var(--ease) both}
+.member-welcome .member-avatar{width:52px;height:52px;background:#ffffff26;backdrop-filter:blur(4px);font-size:24px;box-shadow:none}
+.member-welcome-copy{min-width:0}
+.member-welcome-copy strong{display:block;font:600 22px/1.2 var(--serif);letter-spacing:-.01em}
+.member-welcome-copy span{display:block;margin-top:5px;font-size:12px;opacity:.86;overflow-wrap:anywhere}
+.member-welcome .auth-user-email{margin:4px 0 0;color:inherit;opacity:.86;font-size:12px;font-weight:600}
+.member-plan{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;padding:15px 17px;border:1.5px solid color-mix(in srgb,var(--gold) 55%,var(--line));border-radius:14px;background:linear-gradient(140deg,color-mix(in srgb,var(--gold) 12%,transparent),transparent);animation:rise .34s .05s var(--ease) both}
+.member-plan strong{display:block;color:var(--ink);font:600 17px var(--serif)}
+.member-plan p{margin:5px 0 0;color:var(--muted);font-size:11.5px;line-height:1.5}
+.member-plan-price{flex:none;text-align:right;color:var(--green);font:700 26px var(--serif)}
+.member-plan-price small{display:block;font:800 9.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+/* Layout only: the dark panel colours (.member-overview, .member-stat,
+   .member-avatar, .member-identity) come from styles.css rules targeting
+   .auth-overlay .member-* — higher specificity, deliberate design.
+   Only structural properties are set here. */
+.member-overview{display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px;animation:rise .34s .08s var(--ease) both}
+.member-identity{display:flex;align-items:center;gap:12px;min-width:0}
+.member-avatar{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50% 50% 50% 12px;background:linear-gradient(140deg,var(--green),#2c6a51);color:#fff;font:700 20px var(--serif)}
+.member-identity strong,.member-identity span{display:block;overflow-wrap:anywhere}
+.member-identity strong{color:var(--ink);font-size:14px;font-weight:800}
+.member-identity span{margin-top:4px;color:var(--muted);font-size:11px}
+.member-stats{display:flex;gap:9px}
+.member-stat{min-width:78px;padding:10px 11px;border:1px solid var(--line);border-radius:11px;text-align:center;transition:transform .16s var(--ease),box-shadow .16s var(--ease)}
+.member-stat:hover{transform:translateY(-2px);box-shadow:0 8px 18px -12px #0a151159}
+.member-stat strong{display:block;color:var(--green);font:700 21px var(--serif)}
+.member-stat span{color:var(--muted);font-size:10px;font-weight:700}
+.member-section{min-width:0;animation:rise .34s .1s var(--ease) both}
+.member-section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:9px}
+.member-section h3{margin:0;color:var(--ink);font:600 19px var(--serif)}
+.member-section-head span{color:var(--muted);font-size:11px}
+.member-pack-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.member-pack{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:11px;min-width:0;padding:9px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--paper) 45%,var(--white));transition:border-color .16s var(--ease),transform .16s var(--ease),box-shadow .16s var(--ease)}
+.member-pack:hover{border-color:color-mix(in srgb,var(--green) 40%,var(--line));transform:translateY(-2px);box-shadow:0 10px 22px -16px #0a151173}
+.member-pack img{width:56px;height:66px;object-fit:cover;border-radius:7px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.member-pack-copy{min-width:0}
+.member-pack-copy strong{display:block;overflow:hidden;color:var(--ink);font:600 13.5px var(--serif);text-overflow:ellipsis;white-space:nowrap}
+.member-pack-copy span{display:block;margin-top:4px;color:var(--muted);font-size:10.5px}
+.member-pack-actions{display:flex;gap:10px;margin-top:7px}
+.member-pack-actions button,.member-browse{border:0;background:none;color:var(--green);padding:0;font-size:10.5px;font-weight:800;text-decoration:underline;text-underline-offset:2px;cursor:pointer;transition:color .15s var(--ease)}
+.member-pack-actions button:hover,.member-browse:hover{color:var(--orange)}
+.member-pack-actions button.remove{color:#b1453a}
+.member-empty,.member-loading,.member-error{margin:0;padding:13px 14px;border-radius:11px;background:color-mix(in srgb,var(--paper) 70%,transparent);color:var(--muted);font-size:12px;line-height:1.55}
+.member-loading{display:flex;align-items:center;gap:9px}
+.member-loading::before{content:"";width:13px;height:13px;border:2px solid color-mix(in srgb,var(--green) 30%,transparent);border-top-color:var(--green);border-radius:50%;animation:spin .7s linear infinite;flex:none}
+.member-error{background:#b1453a14;color:#b1453a}
+.member-loading[hidden],.member-error[hidden],.member-empty[hidden]{display:none!important}
+.member-browse{display:inline-block;margin-top:9px}
+.member-access-list,.member-test-list{display:grid;gap:8px}
+.member-access-item,.member-test-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 13px;border:1px solid var(--line);border-radius:11px;background:color-mix(in srgb,var(--paper) 45%,var(--white));font-size:12px;transition:border-color .16s var(--ease)}
+.member-access-item:hover,.member-test-item:hover{border-color:color-mix(in srgb,var(--green) 40%,var(--line))}
+.member-access-item strong,.member-test-item strong{color:var(--green);font-weight:800}
+.member-access-item span,.member-test-item span{color:var(--muted);text-align:right}
+.member-access-item a{flex:none;padding:8px 11px;border-radius:8px;background:var(--green);color:#fff;font-size:11px;font-weight:800;text-decoration:none;transition:filter .15s var(--ease),transform .12s var(--ease)}
+.member-access-item a:hover{filter:brightness(1.1)}
+.member-access-item a:active{transform:scale(.96)}
+.member-actions{display:flex;gap:10px;flex-wrap:wrap}
+.member-actions .auth-submit{flex:1;min-width:150px;margin-top:0}
+.member-secondary{flex:1;min-width:150px;min-height:48px;border:1.5px solid var(--line);border-radius:11px;background:transparent;color:var(--ink);font-size:14.5px;font-weight:800;cursor:pointer;transition:background .16s var(--ease),border-color .16s var(--ease),transform .13s var(--ease)}
+.member-secondary:hover{background:color-mix(in srgb,var(--ink) 5%,transparent);border-color:color-mix(in srgb,var(--ink) 30%,var(--line))}
+.member-secondary:active{transform:scale(.98)}
+.member-edit{display:grid;gap:11px;padding:15px 17px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--paper) 55%,transparent);animation:rise .28s var(--ease) both}
+.member-edit[hidden]{display:none!important}
+.member-edit h3{margin:0;color:var(--ink);font:600 18px var(--serif)}
+.member-edit .auth-field{text-transform:none;letter-spacing:normal;font-size:12px}
+.member-edit-actions{display:flex;gap:9px}
+.member-edit-actions button{flex:1;min-height:44px;border-radius:10px;font-size:13.5px;font-weight:800;cursor:pointer;transition:transform .13s var(--ease),background .16s var(--ease)}
+.member-edit-save{border:0;background:linear-gradient(160deg,var(--green),#173b2e);color:#fff}
+.member-edit-save:hover{filter:brightness(1.08)}
+.member-edit-cancel{border:1.5px solid var(--line);background:transparent;color:var(--ink)}
+.member-edit-cancel:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.member-edit-actions button:active{transform:scale(.98)}
+.member-edit-actions button:disabled{opacity:.7;cursor:wait;transform:none}
+.member-edit-msg{margin:0;font-size:12px;color:var(--green);min-height:16px}
+.member-edit-msg.error{color:#b1453a}
+.member-admin{padding:15px;border:1.5px solid color-mix(in srgb,var(--gold) 55%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--gold) 8%,transparent)}
+.member-admin h3{margin:0 0 10px;font:600 19px var(--serif);color:var(--ink)}
+.member-admin-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:9px}
+.member-admin-controls input,.member-admin-controls select{min-width:0;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--white);padding:0 8px;font:400 11.5px var(--sans);color:var(--ink)}
+.member-admin button{border:1px solid var(--line);border-radius:8px;background:var(--white);padding:8px 10px;color:var(--green);font-size:11.5px;font-weight:800;cursor:pointer;transition:background .15s var(--ease)}
+.member-admin button:hover{background:color-mix(in srgb,var(--green) 10%,transparent)}
+.member-admin-stats{color:var(--muted);font-size:11px;line-height:1.6}
+.member-admin-output{max-height:230px;overflow:auto;margin-top:8px;font-size:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.auth-card .member-dashboard[hidden],.member-admin[hidden]{display:none!important}
+
+/* ---------- logout confirmation ---------- */
+.logout-overlay{position:fixed;z-index:80;inset:0;display:grid;place-items:center;padding:18px;background:#0d1712a8;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:overlay-in .2s var(--ease) both}
+.logout-overlay[hidden]{display:none}
+.logout-dialog{width:min(392px,100%);padding:28px;border:1px solid var(--line);border-radius:20px;background:var(--white);box-shadow:0 30px 70px -18px #0a151166;animation:auth-in .28s var(--ease) both}
+.logout-icon{display:grid;place-items:center;width:46px;height:46px;margin-bottom:14px;border-radius:50% 50% 50% 12px;background:#b1453a1a;color:#b1453a;font-size:21px}
+.logout-dialog h2{margin:0 0 8px;color:var(--ink);font:600 24px/1.2 var(--serif)}
+.logout-dialog p{margin:0 0 20px;color:var(--muted);font-size:13px;line-height:1.6}
+.logout-actions{display:flex;gap:10px}
+.logout-actions button{flex:1;min-height:46px;border-radius:11px;font-size:14px;font-weight:800;cursor:pointer;transition:transform .13s var(--ease),background .16s var(--ease),box-shadow .16s var(--ease)}
+.logout-cancel{border:1.5px solid var(--line);background:transparent;color:var(--ink)}
+.logout-cancel:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.logout-confirm{border:0;background:linear-gradient(160deg,#b1453a,#8f3529);color:#fff}
+.logout-confirm:hover{filter:brightness(1.08);box-shadow:0 10px 22px -12px #b1453ab3}
+.logout-actions button:active{transform:scale(.98)}
+.logout-actions button:disabled{opacity:.7;cursor:wait;transform:none}
+.logout-actions .logout-confirm[data-loading="1"]{color:transparent;pointer-events:none}
+.logout-actions .logout-confirm[data-loading="1"]::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border:2.5px solid #ffffff66;border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+.logout-confirm{position:relative}
+
+body.auth-open{overflow:hidden}
+@media(max-width:600px){
+  .member-overview{grid-template-columns:1fr}
+  .member-stats{width:100%}
+  .member-stat{flex:1}
+  .member-pack-list{grid-template-columns:1fr}
+  .member-plan{grid-template-columns:1fr}
+  .member-plan-price{text-align:left}
+  .member-admin-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .member-actions{flex-direction:column}
+  .logout-actions{flex-direction:column}
+}
+@media(max-width:700px){
+  .tools{gap:7px}
+  .tools .account-trigger{padding:8px 10px;font-size:11px}
+  .auth-card{padding:26px 20px;border-radius:16px}
+  .auth-card h2{font-size:26px}
+  .auth-overlay{padding:12px;align-items:end}
+  .auth-card{max-height:94vh}
+}
+@media(max-width:400px){
+  .profile-menu{left:12px!important;right:12px!important;width:auto}
+}
+/* Short viewports (landscape phones, small windows): tighten the card so the
+   submit button stays reachable. Selectors are prefixed with .auth-overlay
+   because styles.css owns .auth-card h2 / .auth-field input at higher
+   specificity — an unprefixed rule here would silently lose. */
+@media(max-height:560px){
+  .auth-overlay .auth-card{padding:20px 22px;max-height:96vh}
+  .auth-overlay .auth-card h2{font-size:24px}
+  .auth-intro{margin-bottom:12px}
+  .auth-form{gap:9px}
+  .auth-mark{width:36px;height:36px;margin-bottom:10px;font-size:22px}
+  .auth-overlay .auth-field input{height:44px}
+}
+@media(prefers-reduced-motion:reduce){
+  .auth-overlay,.auth-card,.profile-menu,.logout-overlay,.logout-dialog,.auth-card h2,.auth-intro,.auth-field,.auth-message,.member-welcome,.member-plan,.member-overview,.member-section{animation:none!important}
+  .auth-form,.member-dashboard{transition:none!important}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
