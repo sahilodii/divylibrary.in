@@ -737,20 +737,26 @@ logoutConfirm.addEventListener("click", async () => {
   if (!configured || logoutConfirm.disabled) return;
   logoutConfirm.disabled = true;
   logoutConfirm.dataset.loading = "1";
-  try {
-    const { error } = await supabase.auth.signOut();
-    if (error) throw error;
-    closeLogoutDialog();
-    // open() first: it runs setMode(), which clears the message area.
-    open();
-    setMessage("You’re logged out.");
-  } catch {
-    logoutConfirm.disabled = false;
-    logoutConfirm.dataset.loading = "";
-    closeLogoutDialog();
-    setMessage("Could not log out. Please try again.", true);
-    open();
-  }
+
+  // The visible logout must not wait on the network. signOut() makes one
+  // round-trip to /auth/v1/logout (measured ~1s) before it clears anything,
+  // so awaiting it here held this dialog open for the whole request while the
+  // actual teardown is only a few milliseconds. Do the local sign-out now and
+  // let the server revocation finish in the background.
+  const pending = supabase.auth.signOut();
+
+  closeLogoutDialog();
+  syncSession(null);
+  // open() runs setMode(), which clears the message area — so it goes first.
+  open();
+  setMessage("You’re logged out.");
+
+  const { error } = await pending;
+  if (error)
+    console.warn(
+      "Divy Library: signed out locally, but the server session could not be revoked",
+      error,
+    );
 });
 document.addEventListener("keydown", event => {
   if (logoutOverlay.hidden) return;
