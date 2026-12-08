@@ -1,5 +1,8 @@
 // Site chrome: sticky-header shadow, back-to-top, scroll progress, save toast,
 // mobile menu, scroll reveal, intro offer, and image load skeletons.
+import { packs } from "../data/packs.js";
+import { isOwned, subscribe } from "./library-state.js";
+
 const header = document.querySelector(".header");
 const backToTop = document.getElementById("top");
 
@@ -148,15 +151,38 @@ function initMobileMenu() {
 
 function initOffer() {
   const offer = document.getElementById("offer");
-  if (!sessionStorage.getItem("divyOfferSeen"))
-    setTimeout(() => offer.classList.add("show"), 4000);
+  // The bar sells the ₹29 Complete Library, so a customer who already owns
+  // every shelf must never be shown it. Ownership arrives asynchronously from
+  // the account layer, and it can land BEFORE this module initialises, so the
+  // state is read once up front as well as on every "owned" notification.
+  const ownsEverything = () => packs.every((pack) => isOwned(pack[0]));
+  // allowShow keeps the original 4-second delay: the first call only syncs
+  // visibility, it never reveals the bar early.
+  const refresh = (allowShow) => {
+    const own = ownsEverything();
+    offer.hidden = own;
+    if (own) offer.classList.remove("show");
+    else if (allowShow && !sessionStorage.getItem("divyOfferSeen"))
+      offer.classList.add("show");
+  };
+  subscribe((reason) => {
+    if (reason === "owned") refresh(true);
+  });
+  refresh(false);
+
+  setTimeout(() => refresh(true), 4000);
   document.getElementById("close-offer").onclick = () => {
     offer.classList.remove("show");
     sessionStorage.setItem("divyOfferSeen", "1");
   };
   document.getElementById("offer-cta").onclick = () => {
     offer.classList.remove("show");
-    document.getElementById("access").scrollIntoView({ behavior: "smooth" });
+    // On phones the bar is parked over the catalogue, so scrolling to the
+    // pricing section would only move the customer away from the packs: open
+    // the existing ₹29 checkout instead. One dialog, no extra payment code.
+    if (matchMedia("(max-width: 700px)").matches)
+      window.DIVY_PAYMENTS?.openPack?.("complete_library");
+    else document.getElementById("access").scrollIntoView({ behavior: "smooth" });
   };
 }
 

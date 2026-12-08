@@ -230,8 +230,12 @@ body.auth-open{overflow:hidden}
   .tools .account-trigger{padding:8px 10px;font-size:11px}
   .auth-card{padding:26px 20px;border-radius:16px}
   .auth-card h2{font-size:26px}
-  .auth-overlay{padding:12px;align-items:end}
+  .auth-overlay{padding:12px;align-items:end;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
   .auth-card{max-height:94vh}
+  /* 16px keeps iOS Safari from auto-zooming the page when a field is
+     focused, which otherwise pushes the submit button off screen. */
+  .auth-field input{font-size:16px}
+  .auth-close{width:44px;height:44px;right:8px;top:8px}
 }
 @media(max-width:400px){
   .profile-menu{left:12px!important;right:12px!important;width:auto}

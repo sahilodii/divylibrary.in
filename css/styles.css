@@ -735,6 +735,11 @@ details p {
   display: block;
   animation: pop 0.45s var(--ease) both;
 }
+/* [hidden] must beat .offer.show: the UA rule for hidden is only 0,1,0, so an
+   owner who still had .show would otherwise keep seeing the ₹29 bar. */
+.offer[hidden] {
+  display: none;
+}
 @keyframes pop {
   from {
     opacity: 0;
@@ -1804,11 +1809,11 @@ img:not(.loaded) {
     font-size: 11px;
   }
 }
+/* Was: .collection-grid and .grid both collapsed to one column here, which is
+   why a 390px phone rendered 12 full-width pack cards (~5,900px of scrolling)
+   while a 412px phone rendered two columns. Single column is now reserved for
+   genuinely narrow screens (max-width: 359px) further down. */
 @media (max-width: 390px) {
-  .collection-grid,
-  .grid {
-    grid-template-columns: 1fr;
-  }
   .stage {
     height: 320px;
   }
@@ -2215,5 +2220,506 @@ img:not(.loaded) {
 @media (max-width: 700px) {
   .section.orig {
     padding: 48px 5%;
+  }
+}
+
+/* ==========================================================================
+   MOBILE-FIRST PASS — every rule below lives inside a max-width media query,
+   so the desktop/laptop layout is untouched. The desktop parity diff in the
+   QA pass checks computed styles at 1024/1280/1440/1920 before and after.
+
+   Why this block exists (measured on the real page at 390px):
+     - the header row overflowed the viewport by 7px;
+     - the pack grid collapsed to ONE column at <=390px, so the page was
+       10,097px tall (a 412px phone got two columns and was 7,798px);
+     - the collection map rendered 12 stacked rows (~1,160px) before a
+       customer ever saw a pack;
+     - the hero alone filled a whole screen (min-height 560px + 350px stage);
+     - the intro-offer card was a large floating box that covered content.
+   ========================================================================== */
+
+@media (max-width: 700px) {
+  /* --- chrome: fit the 390px header without overflowing --------------- */
+  .header {
+    height: 58px;
+    gap: 6px;
+    padding: 0 12px;
+  }
+  .logo {
+    gap: 8px;
+    font-size: 18px;
+  }
+  .logo b {
+    width: 30px;
+    height: 30px;
+    font-size: 21px;
+  }
+  .tools {
+    gap: 2px;
+  }
+  .tools button {
+    min-width: 36px;
+    height: 40px;
+  }
+  .saved-trigger {
+    padding: 0 9px !important;
+    gap: 4px;
+  }
+  .tools .account-trigger {
+    padding: 0 11px;
+    font-size: 12.5px;
+  }
+  .ticker {
+    padding: 8px 12px;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+  .ticker b {
+    margin-right: 6px;
+  }
+
+  /* --- hero: one compact screen, then straight into the shelves -------- */
+  .hero {
+    min-height: 0;
+    padding: 24px 5% 14px;
+    gap: 16px;
+  }
+  .hero h1 {
+    font-size: clamp(34px, 9.5vw, 50px);
+    margin: 14px 0;
+  }
+  .lead {
+    font-size: 14.5px;
+    line-height: 1.6;
+  }
+  .actions {
+    gap: 14px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+  }
+  .orig .primary {
+    padding: 13px 18px;
+    font-size: 14px;
+  }
+  .text-btn {
+    padding: 6px 0;
+    font-size: 14px;
+  }
+  .meta {
+    gap: 8px 14px;
+    margin-top: 14px;
+    font-size: 11px;
+  }
+  .stage {
+    height: 230px;
+    border-radius: 115px 115px 10px 10px;
+  }
+  .stage-label {
+    top: 16px;
+    font-size: 9px;
+  }
+  .caption {
+    bottom: 14px;
+    padding: 9px 12px;
+    font-size: 11px;
+  }
+  .arrow {
+    width: 38px;
+    height: 38px;
+    font-size: 20px;
+  }
+  .prev {
+    left: 8px;
+  }
+  .next {
+    right: 8px;
+  }
+
+  /* --- slide picks: one swipeable row, not a ragged right-aligned wrap - */
+  .picks {
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 7px;
+    padding: 0 5% 16px;
+    scrollbar-width: none;
+  }
+  .picks::-webkit-scrollbar {
+    display: none;
+  }
+  .pick {
+    flex: none;
+    padding: 8px 12px;
+    font-size: 11.5px;
+  }
+
+  /* --- stats: a tidy 2x2 price/trust row ------------------------------ */
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 12px;
+    justify-items: center;
+    padding: 14px 5%;
+    font-size: 11.5px;
+  }
+  .stats b {
+    font-size: 16px;
+    margin-right: 4px;
+  }
+
+  /* --- section rhythm -------------------------------------------------- */
+  .section,
+  .section.orig {
+    padding: 42px 5%;
+  }
+  .head {
+    margin-bottom: 20px;
+  }
+  .head h2,
+  .orig .head h2 {
+    font-size: clamp(26px, 7vw, 34px);
+    margin: 10px 0;
+  }
+  .head p,
+  .orig .head p {
+    font-size: 14px;
+    margin-top: 8px;
+  }
+
+  /* --- collection map: one horizontally scrollable row of chips.
+          Keeps all 12 categories and every existing name/target, but stops
+          the map from pushing the pack grid a full screen down. --------- */
+  .collection-grid {
+    display: flex;
+    gap: 7px;
+    margin: 0 -5%;
+    padding: 2px 5% 10px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .collection-grid::-webkit-scrollbar {
+    display: none;
+  }
+  .collection {
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    padding: 7px 14px 7px 8px;
+    border-radius: 99px;
+    scroll-snap-align: start;
+  }
+  .collection small {
+    display: none;
+  }
+  .collection strong {
+    font: 700 12.5px var(--sans);
+    white-space: nowrap;
+  }
+  .symbol {
+    width: 28px;
+    height: 28px;
+    font-size: 15px;
+  }
+
+  /* --- catalogue toolbar: one column at phone widths.
+         A 176px select + the search box cannot share a 337px row: the
+         placeholder ("Search collections, topics or languages…") is 317px and
+         was being cut to "Search colle". Search now owns a full-width row,
+         then sort, then the scrollable chip row. --- */
+  .toolbar {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .search-wrap {
+    grid-column: 1;
+  }
+  /* 16px input text stops iOS Safari from auto-zooming on focus. */
+  .search {
+    height: 46px;
+    font-size: 16px;
+    padding: 0 14px 0 44px;
+    text-overflow: ellipsis;
+  }
+  .search-wrap:before {
+    left: 15px;
+    font-size: 20px;
+  }
+  .sort {
+    grid-column: 1;
+    width: 100%;
+    min-width: 0;
+    height: 46px;
+    font-size: 16px;
+    padding: 0 34px 0 16px;
+    background-position: right 14px center;
+  }
+  .filters {
+    grid-column: 1 / -1;
+    padding-bottom: 6px;
+    scroll-snap-type: x proximity;
+  }
+  .filter {
+    padding: 8px 14px;
+    font-size: 12.5px;
+    scroll-snap-align: start;
+  }
+
+  /* --- pack cards: two columns, compact but still readable ------------ */
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .pack {
+    padding: 7px;
+    border-radius: 10px 14px 10px 10px;
+  }
+  .art {
+    height: 104px;
+    margin-bottom: 8px;
+    border-radius: 6px;
+  }
+  .art strong {
+    left: 8px;
+    bottom: 7px;
+    font-size: 15px;
+  }
+  .sale {
+    top: 6px;
+    left: 6px;
+    padding: 4px 7px;
+    font-size: 8.5px;
+  }
+  .pack .save-toggle {
+    right: 6px;
+    top: 6px;
+    padding: 5px 8px;
+    font-size: 10.5px;
+  }
+  .pack .art .state {
+    left: 6px;
+    top: 30px;
+    padding: 4px 7px;
+    font-size: 8.5px;
+  }
+  .label {
+    font-size: 8.5px;
+  }
+  .pack h3 {
+    font-size: 14px;
+    line-height: 1.18;
+    margin: 5px 0;
+    min-height: 0;
+  }
+  .topics {
+    min-height: 0;
+    margin-top: 2px;
+    font-size: 10.5px;
+    line-height: 1.35;
+  }
+  .price {
+    margin: 7px 0 4px;
+    font-size: 12.5px;
+  }
+  .price del {
+    font-size: 11px;
+  }
+  .view {
+    padding: 7px 0 5px;
+    font-size: 11px;
+  }
+
+  /* --- pricing, benefits, FAQ, footer --------------------------------- */
+  .pricing {
+    padding: 56px 5%;
+  }
+  .pricing h2 {
+    font-size: clamp(28px, 8vw, 40px);
+    margin: 14px 0;
+  }
+  .pricing p {
+    font-size: 14.5px;
+  }
+  .price-card {
+    padding: 24px 20px;
+    border-radius: 20px;
+  }
+  .price-card strong {
+    font-size: 64px;
+  }
+  .compare b {
+    font-size: 19px;
+  }
+  .benefit {
+    padding: 22px;
+  }
+  .benefit:first-child {
+    min-height: 220px;
+  }
+  .benefit strong {
+    font-size: 23px;
+  }
+  details {
+    padding: 18px 2px;
+  }
+  summary {
+    gap: 14px;
+    font-size: 18px;
+  }
+  details p {
+    font-size: 14.5px;
+  }
+  /* The offer bar is fixed over the last 64px of the viewport, and #offer
+     comes AFTER <footer> in the DOM, so no sibling selector can reserve room
+     for it. Padding the footer directly keeps the final link row tappable. */
+  .footer {
+    gap: 30px;
+    padding: 44px 5% calc(96px + env(safe-area-inset-bottom));
+  }
+
+  /* --- checkout becomes a bottom sheet -------------------------------- */
+  .pack-payment-overlay {
+    align-items: end;
+    padding: 0;
+  }
+  .pack-payment-dialog {
+    width: 100%;
+    max-height: 92vh;
+    border-radius: 22px 22px 0 0;
+    padding: 26px 18px calc(22px + env(safe-area-inset-bottom));
+    animation: sheetIn 0.3s var(--ease) both;
+  }
+  .pack-payment-close {
+    top: 12px;
+    right: 12px;
+    width: 44px;
+    height: 44px;
+  }
+  .pack-payment-dialog h2 {
+    font-size: 27px;
+    margin: 12px 48px 8px 0;
+  }
+  /* The close button is absolutely positioned top-right; the h2 already had a
+     right margin but the eyebrow did not, so "…SELECTED ACCESS" ran under it. */
+  .pack-payment-dialog > .eyebrow {
+    margin-right: 52px;
+  }
+  .pack-payment-meta {
+    margin: 18px 0 12px;
+    padding: 14px 16px;
+  }
+  .pack-payment-meta strong {
+    font-size: 26px;
+  }
+  .pay-upsell {
+    padding: 12px 14px;
+  }
+  .pack-payment-dialog > #pack-payment-buy {
+    padding: 16px;
+  }
+  @keyframes sheetIn {
+    from {
+      transform: translateY(28px);
+      opacity: 0;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+
+  /* --- the intro offer becomes a compact sticky purchase bar.
+          Same element, same #offer-cta handler, same ₹29 offer — it just
+          stops covering the catalogue on a phone. --------------------- */
+  .offer.show {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    border: 0;
+    border-top: 1px solid #ffffff26;
+    border-radius: 0;
+    box-shadow: 0 -14px 34px #0007;
+    animation: barIn 0.35s var(--ease) both;
+  }
+  .offer h3,
+  .offer small,
+  .offer-top span {
+    display: none;
+  }
+  .offer p {
+    display: block;
+    order: 1;
+    flex: 1;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.35;
+    color: #dfe7e1;
+  }
+  .offer-cta {
+    order: 2;
+    width: auto;
+    flex: none;
+    padding: 11px 15px;
+    border-radius: 99px;
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+  .offer-top {
+    order: 3;
+  }
+  .offer-top button {
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+  }
+  @keyframes barIn {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: none;
+    }
+  }
+  /* Never sit on top of checkout or the account sheet. */
+  body.payment-dialog-open .offer,
+  body.auth-open .offer {
+    display: none;
+  }
+  /* Back-to-top clears the 64px bar instead of the old top:90px placement. */
+  .offer.show ~ .top.show {
+    top: auto;
+    bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+
+  /* --- press feedback (reduced-motion already disables all of these) --- */
+  .pick:active,
+  .filter:active,
+  .collection:active,
+  .offer-cta:active {
+    transform: scale(0.97);
+  }
+  .pack:active {
+    transform: scale(0.985);
+  }
+}
+
+/* Genuinely narrow phones keep a single column; common phones (360px and up)
+   get two, which is what removed ~4,000px of scrolling from the page. */
+@media (max-width: 359px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .art {
+    height: 150px;
+  }
+  .stats {
+    grid-template-columns: 1fr;
   }
 }
