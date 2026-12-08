@@ -943,6 +943,12 @@ img:not(.loaded) {
   font-weight: 800;
   margin-right: 10px;
 }
+.pack-payment-approval {
+  margin: 2px 0 16px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
 .pay-upsell {
   display: flex;
   align-items: center;

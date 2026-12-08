@@ -29,6 +29,6 @@ export const packageCatalog = {
   complete_library: {
     title: "Complete Library – 12 Collections",
     amount: 29,
-    description: "One-time access across all 12 curated shelves.",
+    description: "One-time purchase for all 12 curated shelves; access after manual approval.",
   },
 };

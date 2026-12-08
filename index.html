@@ -40,7 +40,7 @@
     />
     <meta
       name="description"
-      content="Divy Library: Hindi and English ebook packs for history, mindset, business, wellness and more. One-time access, no subscription."
+      content="Divy Library: Hindi and English ebook packs for history, mindset, business, wellness and more. One-time purchase, no subscription."
     />
     <link rel="canonical" href="https://divylibrary.in/" />
     <meta name="theme-color" content="#0a1511" />
@@ -51,7 +51,7 @@
     <meta property="og:title" content="Divy Library — Find your next good read" />
     <meta
       property="og:description"
-      content="Hindi and English ebook packs, organized by topic. One-time access."
+      content="Hindi and English ebook packs, organized by topic. One-time purchase."
     />
     <meta property="og:image" content="https://divylibrary.in/og-image.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -83,7 +83,7 @@
     <a class="skip" href="#main">Skip to content</a>
     <div id="app">
       <div class="ticker">
-        <b>DIVY LIBRARY</b> Hindi + English eBooks · One-time access · Intro offer: 95% off, all 12
+        <b>DIVY LIBRARY</b> Hindi + English eBooks · One-time purchase · Intro offer: 95% off, all 12
         collections for <strong>₹29</strong>
       </div>
       <header class="header">
@@ -251,9 +251,8 @@
             </div>
             <select class="sort" id="sort" aria-label="Sort packs">
               <option value="">Sort: Featured</option>
-              <option value="p-asc">Price: low to high</option>
-              <option value="p-desc">Price: high to low</option>
               <option value="az">Name: A–Z</option>
+              <option value="za">Name: Z–A</option>
             </select>
             <div class="filters">
               <button class="filter active" data-filter="all">All packs</button
@@ -288,7 +287,8 @@
               <ul class="pass-points">
                 <li>All 12 collections, Hindi and English</li>
                 <li>One-time payment, no subscription</li>
-                <li>Saved to your account in My Library</li>
+                <li>Verified purchase saved to My Library</li>
+                <li>Collection access after manual approval</li>
               </ul>
             </div>
             <div class="price-card">
@@ -319,10 +319,14 @@
               <span id="pack-payment-count"></span><strong id="pack-payment-price"></strong>
             </div>
             <ul class="pay-includes">
-              <li>Instant, one-time access to this collection</li>
-              <li>Saved to your account in My Library</li>
+              <li>One-time purchase. Collection access requires manual approval.</li>
+              <li>Verified purchase saved to My Library</li>
               <li>No subscription or recurring charge</li>
             </ul>
+            <p class="pack-payment-approval">
+              After purchase, open My Library and request access to your collection. You can view
+              the books once your access request is approved.
+            </p>
             <button class="pay-upsell" id="pay-upsell" type="button" hidden>
               <span><b>Want every shelf?</b>All 12 collections for ₹29</span><span>Get all ↗</span>
             </button>
@@ -383,6 +387,13 @@
             <details>
               <summary>Is this a one-time payment?</summary>
               <p>The access pass is a one-time payment with no recurring plan.</p>
+            </details>
+            <details>
+              <summary>When can I access my books?</summary>
+              <p>
+                After purchase, open My Library and request access to your collection. You can
+                view the books once your access request is approved.
+              </p>
             </details>
           </div>
         </section>

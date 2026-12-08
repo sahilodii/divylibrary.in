@@ -152,7 +152,7 @@ export function renderMemberData() {
       const name = document.createElement("strong");
       name.textContent = COLLECTION_NAMES[row.collection_id] || row.collection_id;
       const source = document.createElement("span");
-      source.textContent = `Verified test access · ${new Date(row.granted_at).toLocaleDateString()}`;
+      source.textContent = `Approved collection access · ${new Date(row.granted_at).toLocaleDateString()}`;
       copy.append(name, document.createElement("br"), source);
       item.append(copy);
       if (
